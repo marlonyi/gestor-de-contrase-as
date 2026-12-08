@@ -20,7 +20,7 @@
 | Capa | Cómo te protege |
 | :--- | :--- |
 | **Núcleo Blindado (`Argon2id` + `AES-256-GCM`)** | Derivación resistente a GPUs/ASICs (`64 MiB`, `t=3`) + cifrado autenticado por sobre (*Envelope Encryption*) con AAD canónico que detecta cualquier alteración de 1 solo bit. |
-| **Puerta de Bóveda 3D Interactiva** | Escenario WebGL en `Three.js` 100% local: el volante gira con inercia al escribir tu contraseña, retrae 8 pernos radiales y abre la compuerta hacia un túnel blindado 3D al verificar tus credenciales. |
+| **Interfaz 3D Interactiva (`Three.js` + CSS 3D)** | Puerta blindada 3D con apertura cinematográfica hacia un túnel iluminado, **tarjetas bancarias 3D volteables** (Visa/Mastercard), **núcleo Shamir 3D fragmentado**, **llave USB 3D** y **giroscopio 3D de salud**. |
 | **Llave Física Híbrida (USB Keyfile)** | Combina *algo que sabes* (contraseña maestra) + *algo que tienes* (archivo llave en tu memoria USB, detectada automáticamente en Windows). Sin tu USB, la contraseña por sí sola no sirve. |
 | **Recuperación Shamir (Tarjetas QR)** | Divide tu clave de recuperación sobre $GF(2^8)$ en $N$ tarjetas QR imprimibles o archivos `.share` con umbral $K$ (ej. **2 de 3** o **3 de 5**). Incluye modo de prueba (*Dry-Run*) y revocación de versiones anteriores. |
 | **Bóveda Señuelo (Negación Plausible)** | Todo archivo `.aegis` contiene **2 ranuras cifradas de tamaño uniforme (64 KiB)** en orden aleatorio y sin marcas en el encabezado. Tu contraseña real abre tus cuentas reales; tu contraseña señuelo abre cuentas secundarias creíbles. |
@@ -75,16 +75,23 @@ npm test
 npm start
 ```
 
-#### Comandos útiles
+#### Todos los comandos disponibles
 
 | Comando | Descripción |
 | :--- | :--- |
-| `npm start` | Compila todo y abre la aplicación de escritorio en modo producción (red bloqueada). |
-| `npm run open` | Abre la app al instante si ya la compilaste previamente. |
-| `npm run dev` | Inicia modo desarrollo con recarga en vivo (Vite + Electron). |
-| `npm test` | Ejecuta la suite de pruebas unitarias e integración criptográfica (`Vitest`). |
-| `npm run typecheck` | Verifica tipos TypeScript tanto en la UI como en Electron. |
-| `npm run dist` | Genera el **instalador `.exe`** y el **`.exe` portable** en la carpeta `release/`. |
+| `npm start` | Compila todo (`build`) y abre la aplicación en modo producción (100% sin red). |
+| `npm run open` | Abre la aplicación al instante sin volver a compilar (requiere haber compilado al menos una vez). |
+| `npm run dev` | Inicia modo desarrollo con recarga en vivo (levanta Vite y Electron en paralelo). |
+| `npm run dev:vite` | Inicia únicamente el servidor de desarrollo Vite en `localhost:5173`. |
+| `npm run dev:electron` | Compila el proceso principal de Electron y lo abre conectado a Vite (`--dev`). |
+| `npm run build` | Compila tanto la interfaz (`dist/`) como el proceso principal de Electron (`dist-electron/`). |
+| `npm run build:renderer` | Compila únicamente la interfaz React + Vite en `dist/`. |
+| `npm run build:electron` | Compila únicamente los archivos TypeScript de Electron y el núcleo criptográfico en `dist-electron/`. |
+| `npm run dist` | Compila y genera en `release/` el **instalador Windows (`.exe`)** y la **versión portable (`.exe`)**. |
+| `npm run dist:portable` | Compila y genera únicamente el ejecutable **portable (`.exe`)** en `release/`. |
+| `npm run typecheck` | Verifica los tipos de TypeScript sin generar archivos (interfaz + Electron + pruebas). |
+| `npm test` | Ejecuta toda la suite de pruebas unitarias e integración criptográfica (`Vitest`, 14 pruebas). |
+| `npm run test:watch` | Ejecuta las pruebas en modo observación continua mientras editas código. |
 
 ---
 
