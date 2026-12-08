@@ -27,7 +27,9 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { AegisEmblem, ServiceBrandAvatar } from './BrandMark';
-import { TactileInput } from './TactileUI';
+import { Card3D } from './Card3D';
+import { TactileInput, TiltCard3D } from './TactileUI';
+import { HealthGyro3D } from './Visual3D';
 import type { VaultHeaderSummary } from '../../../electron/ipcHandlers';
 import type { TotpCodeResult } from '../../core/totp';
 import type {
@@ -376,29 +378,38 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
 
           {healthReport && (
             <>
-              <div className="grid grid-cols-4 gap-4">
-                <div className="p-5 rounded-2xl tactile-panel">
-                  <span className="etched-label">Calificación</span>
-                  <div className="font-display text-3xl font-bold text-brass-400 mt-1">
-                    {healthReport.score}/100
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+                <div className="tactile-panel rounded-2xl p-4 flex flex-col items-center justify-center">
+                  <HealthGyro3D score={healthReport.score} />
+                  <div className="text-center -mt-2">
+                    <span className="etched-label">Índice de Seguridad</span>
+                    <div className="font-display text-3xl font-bold text-brass-400">
+                      {healthReport.score}/100
+                    </div>
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl tactile-panel">
-                  <span className="etched-label">Débiles</span>
-                  <div className="font-display text-3xl font-bold text-amber-400 mt-1">
-                    {healthReport.weakCount}
+
+                <div className="lg:col-span-2 grid grid-cols-3 gap-4">
+                  <div className="p-5 rounded-2xl tactile-panel">
+                    <span className="etched-label">Débiles</span>
+                    <div className="font-display text-3xl font-bold text-amber-400 mt-2">
+                      {healthReport.weakCount}
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">&lt; 60 bits de entropía</p>
                   </div>
-                </div>
-                <div className="p-5 rounded-2xl tactile-panel">
-                  <span className="etched-label">Repetidas</span>
-                  <div className="font-display text-3xl font-bold text-rose-400 mt-1">
-                    {healthReport.reusedCount}
+                  <div className="p-5 rounded-2xl tactile-panel">
+                    <span className="etched-label">Repetidas</span>
+                    <div className="font-display text-3xl font-bold text-rose-400 mt-2">
+                      {healthReport.reusedCount}
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">Claves duplicadas</p>
                   </div>
-                </div>
-                <div className="p-5 rounded-2xl tactile-panel">
-                  <span className="etched-label">Sin 2FA (opcional)</span>
-                  <div className="font-display text-3xl font-bold text-cobalt-400 mt-1">
-                    {healthReport.no2faCount}
+                  <div className="p-5 rounded-2xl tactile-panel">
+                    <span className="etched-label">Sin 2FA (opcional)</span>
+                    <div className="font-display text-3xl font-bold text-cobalt-400 mt-2">
+                      {healthReport.no2faCount}
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-1">Sin código TOTP</p>
                   </div>
                 </div>
               </div>
@@ -549,11 +560,10 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
               {QUICK_TEMPLATES.map((tpl) => (
-                <button
+                <TiltCard3D
                   key={tpl.title}
-                  type="button"
                   onClick={() => setModalState({ mode: 'new', preset: tpl.preset })}
-                  className="tactile-panel p-4 rounded-2xl hover:border-brass-500/40 text-left transition group space-y-2.5"
+                  className="tactile-panel p-4 rounded-2xl hover:border-brass-500/40 text-left cursor-pointer group space-y-2.5"
                 >
                   <div className="w-10 h-10 rounded-xl tactile-slot flex items-center justify-center group-hover:border-brass-500/30 transition">
                     {tpl.icon}
@@ -562,7 +572,7 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
                     <div className="text-sm font-semibold text-ivory-100">{tpl.title}</div>
                     <div className="text-[11px] text-slate-400 mt-0.5">{tpl.desc}</div>
                   </div>
-                </button>
+                </TiltCard3D>
               ))}
             </div>
 
@@ -702,6 +712,21 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {selectedEntry.category === 'card' && (
+                  <div className="py-2">
+                    <Card3D
+                      title={selectedEntry.title}
+                      cardHolder={selectedEntry.cardHolder}
+                      cardNumber={selectedEntry.cardNumber}
+                      cardExpiry={selectedEntry.cardExpiry}
+                      cardCvv={selectedEntry.cardCvv}
+                      blur={shouldBlur}
+                      onCopy={handleCopy}
+                      copiedField={copiedField}
+                    />
+                  </div>
+                )}
 
                 <div className="tactile-panel rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
                   {selectedEntry.username && (

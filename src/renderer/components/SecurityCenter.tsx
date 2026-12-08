@@ -17,7 +17,8 @@ import {
 } from '@phosphor-icons/react';
 import type { VaultHeaderSummary } from '../../../electron/ipcHandlers';
 import type { GeneratedShareOutput, RemovableDriveInfo, VaultSettings } from '../../core/types';
-import { TactileInput, TactileSlider, TactileSwitch } from './TactileUI';
+import { TactileInput, TactileSlider, TactileSwitch, TiltCard3D } from './TactileUI';
+import { ShamirCore3D, UsbKey3D } from './Visual3D';
 
 interface SecurityCenterProps {
   summary: VaultHeaderSummary;
@@ -284,58 +285,69 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
       {/* TAB: SHAMIR QR */}
       {tab === 'shamir' && (
         <div className="space-y-6">
-          <div className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-3xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="font-display text-lg font-bold text-ivory-100">
-                  Tarjetas QR de Emergencia (Shamir)
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Si algún día olvidas tu contraseña maestra o pierdes tu USB, puedes recuperar todo
-                  reuniendo K de tus N tarjetas guardadas en lugares distintos. Una sola tarjeta no
-                  sirve de nada si alguien la encuentra.
-                </p>
+          <div className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-4xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="md:col-span-2 space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-ivory-100">
+                      Tarjetas QR de Emergencia (Shamir)
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Divide tu clave en <strong>{totalShares} fragmentos</strong>; necesitas{' '}
+                      <strong className="text-brass-300">{threshold} dorados</strong> para
+                      reconstruir el acceso. Una sola tarjeta no revela nada.
+                    </p>
+                  </div>
+                  {summary.recovery?.enabled && (
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brass-500/15 text-brass-300 border border-brass-500/30 shrink-0">
+                      Activo: {summary.recovery.threshold} de {summary.recovery.totalShares}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-6 pt-1">
+                  <TactileSlider
+                    label="Tarjetas totales (N)"
+                    valueLabel={`${totalShares} tarjetas`}
+                    min={2}
+                    max={7}
+                    value={totalShares}
+                    onChange={(n) => {
+                      setTotalShares(n);
+                      if (threshold > n) setThreshold(n);
+                    }}
+                  />
+                  <TactileSlider
+                    label="Mínimo para recuperar (K)"
+                    valueLabel={`${threshold} tarjetas`}
+                    min={2}
+                    max={totalShares}
+                    value={threshold}
+                    onChange={setThreshold}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleGenerateShamir}
+                  className="btn-brass px-5 py-2.5 rounded-lg font-display text-sm font-bold flex items-center gap-2"
+                >
+                  <QrCode size={17} weight="duotone" />
+                  {summary.recovery?.enabled
+                    ? `Generar ${totalShares} tarjetas nuevas (${threshold} de ${totalShares})`
+                    : `Crear ${totalShares} tarjetas de emergencia (${threshold} de ${totalShares})`}
+                </button>
               </div>
-              {summary.recovery?.enabled && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brass-500/15 text-brass-300 border border-brass-500/30 shrink-0">
-                  Activo: {summary.recovery.threshold} de {summary.recovery.totalShares}
+
+              <div className="tactile-slot rounded-xl p-2 flex flex-col items-center">
+                <ShamirCore3D totalShares={totalShares} threshold={threshold} />
+                <span className="etched-label text-[9px] pb-1">
+                  {threshold} DE {totalShares} FRAGMENTOS ACTIVOS
                 </span>
-              )}
+              </div>
             </div>
-
-            <div className="grid grid-cols-2 gap-6 pt-2">
-              <TactileSlider
-                label="Tarjetas totales (N)"
-                valueLabel={`${totalShares} tarjetas`}
-                min={2}
-                max={7}
-                value={totalShares}
-                onChange={(n) => {
-                  setTotalShares(n);
-                  if (threshold > n) setThreshold(n);
-                }}
-              />
-              <TactileSlider
-                label="Mínimo para recuperar (K)"
-                valueLabel={`${threshold} tarjetas`}
-                min={2}
-                max={totalShares}
-                value={threshold}
-                onChange={setThreshold}
-              />
-            </div>
-
-            <button
-              type="button"
-              disabled={busy}
-              onClick={handleGenerateShamir}
-              className="btn-brass px-5 py-2.5 rounded-lg font-display text-sm font-bold flex items-center gap-2"
-            >
-              <QrCode size={17} weight="duotone" />
-              {summary.recovery?.enabled
-                ? `Generar ${totalShares} tarjetas nuevas (${threshold} de ${totalShares})`
-                : `Crear ${totalShares} tarjetas de emergencia (${threshold} de ${totalShares})`}
-            </button>
           </div>
 
           {generatedShares.length > 0 && (
@@ -356,7 +368,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl">
                 {generatedShares.map((share) => (
-                  <div
+                  <TiltCard3D
                     key={share.index}
                     className="print-card p-4 rounded-2xl tactile-panel flex flex-col items-center text-center space-y-3"
                   >
@@ -395,7 +407,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
                       <DownloadSimple size={15} weight="duotone" />
                       Guardar archivo .share
                     </button>
-                  </div>
+                  </TiltCard3D>
                 ))}
               </div>
             </div>
@@ -453,10 +465,23 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
       {/* TAB: USB KEYFILE & MASTER PASSWORD */}
       {tab === 'usb' && (
-        <form
-          onSubmit={handleChangeCredentials}
-          className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-2xl"
-        >
+        <div className="no-print grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-4xl items-start">
+          <div className="tactile-panel rounded-2xl p-4 flex flex-col items-center text-center space-y-2">
+            <UsbKey3D connected={usbDrives.length > 0} />
+            <span className="etched-label text-brass-300">
+              {usbDrives.length > 0
+                ? `${usbDrives.length} USB DETECTADA (${usbDrives[0].letter})`
+                : 'SIN USB CONECTADA'}
+            </span>
+            <p className="text-[11px] text-slate-400">
+              Conecta cualquier memoria USB para convertirla en llave física.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleChangeCredentials}
+            className="lg:col-span-2 p-6 rounded-2xl tactile-panel space-y-5"
+          >
           <div className="flex items-start justify-between">
             <div>
               <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
@@ -550,7 +575,8 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           >
             {busy ? 'Actualizando...' : 'Guardar cambios'}
           </button>
-        </form>
+          </form>
+        </div>
       )}
 
       {/* TAB: DURESS VAULT */}

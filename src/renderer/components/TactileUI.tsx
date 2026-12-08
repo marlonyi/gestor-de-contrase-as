@@ -160,3 +160,57 @@ export const TactileSwitch: React.FC<TactileSwitchProps> = ({
     </div>
   </button>
 );
+
+/**
+ * #5 — Subtle 3D Specular Tilt wrapper for Quick-Start template cards and Shamir QR cards.
+ */
+interface TiltCard3DProps {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}
+
+export const TiltCard3D: React.FC<TiltCard3DProps> = ({ children, className = '', onClick }) => {
+  const [style, setStyle] = React.useState<React.CSSProperties>({});
+  const [glow, setGlow] = React.useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - py) * 10;
+    const ry = (px - 0.5) * 12;
+    setStyle({
+      transform: `perspective(850px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(4px)`,
+    });
+    setGlow({ x: Math.round(px * 100), y: Math.round(py * 100), active: true });
+  };
+
+  const handleLeave = () => {
+    setStyle({ transform: 'perspective(850px) rotateX(0deg) rotateY(0deg) translateZ(0px)' });
+    setGlow((g) => ({ ...g, active: false }));
+  };
+
+  return (
+    <div
+      onClick={onClick}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={style}
+      className={`relative overflow-hidden transition-transform duration-200 ease-out will-change-transform ${className}`}
+    >
+      <div
+        className="no-print pointer-events-none absolute inset-0 transition-opacity duration-200"
+        style={{
+          opacity: glow.active ? 1 : 0,
+          background: `radial-gradient(circle at ${glow.x}% ${glow.y}%, rgba(227,186,102,0.14), transparent 60%)`,
+        }}
+      />
+      {children}
+    </div>
+  );
+};
