@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="340" role="img" aria-label="AegisVault — Gestor de Contraseñas 100% Offline Zero-Knowledge">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090C12"/>
+      <stop offset="55%" stop-color="#0F1624"/>
+      <stop offset="100%" stop-color="#090C12"/>
+    </linearGradient>
+
+    <radialGradient id="brassGlow" cx="220" cy="170" r="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4A853" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#D4A853" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#090C12" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="cobaltGlow" cx="1020" cy="270" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F7FE8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090C12" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="brassMetal" x1="120" y1="70" x2="320" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5DFAA"/>
+      <stop offset="50%" stop-color="#D4A853"/>
+      <stop offset="100%" stop-color="#9A7026"/>
+    </linearGradient>
+
+    <linearGradient id="steelRing" x1="100" y1="60" x2="340" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#31415D"/>
+      <stop offset="50%" stop-color="#182131"/>
+      <stop offset="100%" stop-color="#0E131D"/>
+    </linearGradient>
+
+    <style>
+      .spin-slow {
+        transform-origin: 220px 170px;
+        animation: rotateCW 26s linear infinite;
+      }
+      .spin-wheel {
+        transform-origin: 220px 170px;
+        animation: wheelTurn 8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      }
+      .pulse-halo {
+        transform-origin: 220px 170px;
+        animation: pulseGlow 3.6s ease-in-out infinite;
+      }
+      .scan-line {
+        animation: scanMove 6s ease-in-out infinite;
+      }
+      @keyframes rotateCW {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes wheelTurn {
+        0%, 15% { transform: rotate(0deg); }
+        42%, 58% { transform: rotate(-110deg); }
+        85%, 100% { transform: rotate(0deg); }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.45; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.03); }
+      }
+      @keyframes scanMove {
+        0%, 100% { transform: translateX(0px); opacity: 0.25; }
+        50% { transform: translateX(520px); opacity: 0.85; }
+      }
+    </style>
+  </defs>
+
+  <!-- Chassis background -->
+  <rect width="1200" height="340" rx="20" fill="url(#bgGrad)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#brassGlow)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#cobaltGlow)"/>
+  <rect x="1" y="1" width="1198" height="338" rx="19" fill="none" stroke="#FFFFFF" stroke-opacity="0.08"/>
+
+  <!-- Subtle architectural grid lines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1">
+    <line x1="420" y1="0" x2="420" y2="340"/>
+    <line x1="0" y1="68" x2="1200" y2="68"/>
+    <line x1="0" y1="272" x2="1200" y2="272"/>
+  </g>
+
+  <!-- Animated Precision Vault Mechanism (Left) -->
+  <g>
+    <!-- Outer titanium armored housing -->
+    <circle cx="220" cy="170" r="118" fill="url(#steelRing)" stroke="#31415D" stroke-width="2"/>
+    <circle cx="220" cy="170" r="102" fill="#0B0F17" stroke="url(#brassMetal)" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <!-- Slowly rotating precision tick ring -->
+    <g class="spin-slow" stroke="#D4A853" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round">
+      <line x1="220" y1="60" x2="220" y2="70"/>
+      <line x1="220" y1="270" x2="220" y2="280"/>
+      <line x1="110" y1="170" x2="120" y2="170"/>
+      <line x1="320" y1="170" x2="330" y2="170"/>
+      <line x1="142" y1="92" x2="150" y2="100"/>
+      <line x1="290" y1="240" x2="298" y2="248"/>
+      <line x1="298" y1="92" x2="290" y2="100"/>
+      <line x1="150" y1="240" x2="142" y2="248"/>
+    </g>
+
+    <!-- Pulsing status halo -->
+    <circle class="pulse-halo" cx="220" cy="170" r="76" fill="none" stroke="#E3BA66" stroke-width="2" stroke-dasharray="10 8"/>
+
+    <!-- Rotating 5-Spoke Brass Handwheel -->
+    <g class="spin-wheel">
+      <circle cx="220" cy="170" r="64" fill="none" stroke="url(#brassMetal)" stroke-width="7"/>
+      <g stroke="url(#brassMetal)" stroke-width="5.5" stroke-linecap="round">
+        <line x1="220" y1="170" x2="220" y2="108"/>
+        <line x1="220" y1="170" x2="279" y2="151"/>
+        <line x1="220" y1="170" x2="256" y2="220"/>
+        <line x1="220" y1="170" x2="184" y2="220"/>
+        <line x1="220" y1="170" x2="161" y2="151"/>
+      </g>
+      <circle cx="220" cy="170" r="21" fill="#101622" stroke="url(#brassMetal)" stroke-width="2.5"/>
+      <circle cx="220" cy="170" r="9" fill="url(#brassMetal)"/>
+    </g>
+  </g>
+
+  <!-- Right Content: Studio Typography & Spec Pills -->
+  <g transform="translate(465, 86)">
+    <text x="0" y="12" fill="#D4A853" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="4">
+      ZERO-KNOWLEDGE · 100% OFFLINE ENCLAVE
+    </text>
+
+    <text x="0" y="76" fill="#F4F1EA" font-family="'Segoe UI', system-ui, sans-serif" font-size="58" font-weight="800" letter-spacing="-1">
+      AegisVault
+    </text>
+
+    <text x="2" y="114" fill="#9AA7BC" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="400">
+      Tu caja fuerte personal de contraseñas con bóveda 3D, llave física USB,
+    </text>
+    <text x="2" y="140" fill="#9AA7BC" font-family="'Segoe UI', system-ui, sans-serif" font-size="18" font-weight="400">
+      recuperación Shamir QR, bóveda señuelo y esteganografía PNG.
+    </text>
+
+    <!-- Animated brass hairline progress bar -->
+    <rect x="2" y="164" width="640" height="2" rx="1" fill="#1D273B"/>
+    <rect class="scan-line" x="2" y="164" width="120" height="2" rx="1" fill="url(#brassMetal)"/>
+
+    <!-- Minimal hardware spec tags -->
+    <g transform="translate(0, 186)" font-family="Consolas, monospace" font-size="12" font-weight="600">
+      <rect x="0" y="0" width="116" height="28" rx="6" fill="#131A27" stroke="#D4A853" stroke-opacity="0.35"/>
+      <text x="58" y="18" fill="#E3BA66" text-anchor="middle">ARGON2ID</text>
+
+      <rect x="128" y="0" width="132" height="28" rx="6" fill="#131A27" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="194" y="18" fill="#E2DDD3" text-anchor="middle">AES-256-GCM</text>
+
+      <rect x="272" y="0" width="134" height="28" rx="6" fill="#131A27" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="339" y="18" fill="#E2DDD3" text-anchor="middle">SHAMIR GF(2⁸)</text>
+
+      <rect x="418" y="0" width="108" height="28" rx="6" fill="#131A27" stroke="#4F7FE8" stroke-opacity="0.4"/>
+      <text x="472" y="18" fill="#74A1FF" text-anchor="middle">2FA TOTP</text>
+
+      <rect x="538" y="0" width="106" height="28" rx="6" fill="#131A27" stroke="#FFFFFF" stroke-opacity="0.12"/>
+      <text x="591" y="18" fill="#E2DDD3" text-anchor="middle">STEGO PNG</text>
+    </g>
+  </g>
+</svg>

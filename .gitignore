@@ -1,0 +1,25 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+dist-electron/
+release/
+out/
+coverage/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# ==========================================================
+# SEGURIDAD: NUNCA subir bóvedas, llaves físicas ni copias QR
+# ==========================================================
+*.aegis
+*.aegis.bak
+*.aegis.tmp
+*.keyfile
+*.share
+aegis-config.json
