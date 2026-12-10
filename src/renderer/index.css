@@ -4,172 +4,246 @@
 
 @layer base {
   body {
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    background-color: #090c12;
-    color: #f4f1ea;
+    font-family: 'Instrument Sans Variable', system-ui, sans-serif;
+    background-color: #07080f;
+    color: #f5f2ea;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Bricolage Grotesque Variable', sans-serif;
+    letter-spacing: -0.02em;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f2c46d;
+    outline-offset: 2px;
+  }
+
   ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #232f44;
+    background: linear-gradient(180deg, #363f60, #252b44);
+    background-clip: padding-box;
+    border: 2px solid transparent;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #31415d;
+    background: linear-gradient(180deg, #f2c46d, #a97a22);
+    background-clip: padding-box;
   }
 }
 
-/* Brushed dark anodized titanium chassis with subtle micro-grain */
-.vault-chassis {
-  background-color: #090c12;
-  background-image:
-    radial-gradient(ellipse 65% 55% at 22% 18%, rgba(207, 160, 73, 0.08), transparent 60%),
-    radial-gradient(ellipse 50% 50% at 88% 84%, rgba(79, 127, 232, 0.06), transparent 58%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+@layer components {
+  /* Fondo de la aplicación */
+  .vault-chassis {
+    background-color: #07080f;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 12% 0%, rgba(242, 196, 109, 0.09), transparent 62%),
+      radial-gradient(ellipse 55% 55% at 100% 100%, rgba(119, 99, 242, 0.13), transparent 60%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  /* Panel de vidrio con borde iluminado desde arriba */
+  .tactile-panel {
+    position: relative;
+    background: linear-gradient(165deg, rgba(34, 40, 64, 0.62) 0%, rgba(14, 16, 28, 0.82) 70%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 24px 50px -24px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Ranura hundida para campos y datos */
+  .tactile-slot {
+    background: rgba(5, 6, 12, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+    transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  }
+
+  .tactile-slot:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .tactile-slot:focus-within {
+    border-color: rgba(242, 196, 109, 0.7);
+    background: rgba(12, 13, 24, 0.9);
+    box-shadow:
+      0 0 0 4px rgba(242, 196, 109, 0.11),
+      0 0 28px -6px rgba(242, 196, 109, 0.35);
+  }
+
+  /* Campo con etiqueta flotante */
+  .field-input {
+    width: 100%;
+    background: transparent;
+    padding: 1.35rem 0 0.45rem;
+    font-size: 0.875rem;
+    color: #f5f2ea;
+    outline: none;
+  }
+  .field-input::placeholder {
+    color: transparent;
+    transition: color 200ms ease;
+  }
+  .field-input:focus::placeholder {
+    color: #626b86;
+  }
+  .field-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1.05rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    color: #8d95ad;
+    pointer-events: none;
+    transform-origin: left top;
+    transition: top 180ms cubic-bezier(0.2, 0.8, 0.2, 1), font-size 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 180ms ease;
+  }
+  .field-input:focus ~ .field-label,
+  .field-input:not(:placeholder-shown) ~ .field-label {
+    top: 0.42rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .field-input:focus ~ .field-label {
+    color: #f2c46d;
+  }
+
+  /* Línea de luz que se dibuja al enfocar */
+  .field-shell {
+    position: relative;
+    overflow: hidden;
+  }
+  .field-shell::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ffe3a8, transparent);
+    transform: scaleX(0);
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .field-shell:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  /* Botón principal: oro con barrido de luz */
+  .btn-brass {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(105deg, #ffe3a8 0%, #f2c46d 38%, #d9a441 100%);
+    color: #120d03;
+    border: 1px solid rgba(255, 238, 200, 0.6);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      0 10px 30px -8px rgba(242, 196, 109, 0.5);
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease, opacity 200ms ease;
+  }
+  .btn-brass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 48%, transparent 66%);
+    transform: translateX(-120%);
+    transition: transform 700ms ease;
+  }
+  .btn-brass:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 16px 40px -8px rgba(242, 196, 109, 0.65);
+  }
+  .btn-brass:hover:not(:disabled)::before {
+    transform: translateX(120%);
+  }
+  .btn-brass:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+  .btn-brass:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Botón secundario */
+  .btn-titanium {
+    background: rgba(255, 255, 255, 0.045);
+    color: #e3dfd4;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms ease,
+      background-color 180ms ease, color 180ms ease;
+  }
+  .btn-titanium:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: rgba(242, 196, 109, 0.45);
+    background: rgba(242, 196, 109, 0.09);
+  }
+  .btn-titanium:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .etched-label {
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #98a0b8;
+  }
 }
 
-/* Machined elevated panel with top specular edge */
-.tactile-panel {
-  background: linear-gradient(180deg, rgba(24, 33, 49, 0.72) 0%, rgba(14, 19, 29, 0.92) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.065);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 16px 40px -12px rgba(0, 0, 0, 0.65);
-}
-
-/* Recessed milled slot for text inputs */
-.tactile-slot {
-  background: linear-gradient(180deg, #070a10 0%, #0b1019 100%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow:
-    inset 0 2px 7px rgba(0, 0, 0, 0.72),
-    0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-
-.tactile-slot:focus-within {
-  border-color: rgba(227, 186, 102, 0.55);
-  box-shadow:
-    inset 0 2px 7px rgba(0, 0, 0, 0.75),
-    0 0 0 3px rgba(207, 160, 73, 0.12);
-}
-
-/* Machined brushed brass primary switch */
-.btn-brass {
-  background: linear-gradient(180deg, #e7c274 0%, #c8973f 100%);
-  color: #0b0e14;
-  border: 1px solid rgba(255, 236, 189, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 6px 20px -4px rgba(207, 160, 73, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.55);
-  transition: transform 90ms ease, filter 150ms ease, box-shadow 150ms ease;
-}
-
-.btn-brass:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 8px 24px -4px rgba(207, 160, 73, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.6);
-}
-
-.btn-brass:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.25),
-    0 2px 6px rgba(0, 0, 0, 0.5);
-}
-
-.btn-brass:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Machined titanium secondary switch */
-.btn-titanium {
-  background: linear-gradient(180deg, #1d273b 0%, #141c2b 100%);
-  color: #e2ddd3;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 3px 10px rgba(0, 0, 0, 0.4);
-  transition: transform 90ms ease, border-color 150ms ease, background 150ms ease;
-}
-
-.btn-titanium:hover:not(:disabled) {
-  border-color: rgba(227, 186, 102, 0.35);
-  background: linear-gradient(180deg, #233048 0%, #182235 100%);
-  color: #f4f1ea;
-}
-
-.btn-titanium:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-/* Etched micro-label */
-.etched-label {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #8c98ad;
-}
-
-/* Custom milled brass range slider (replaces ugly native browser range) */
+/* Deslizador */
 .tactile-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #070a10 0%, #121a29 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8);
-  outline: none;
+  background: linear-gradient(90deg, #a97a22, #ffe3a8) 0 0 / var(--fill, 50%) 100% no-repeat, #070810;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   cursor: pointer;
 }
-
 .tactile-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #f3d99b 0%, #c8973f 100%);
-  border: 1px solid rgba(255, 240, 200, 0.7);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 2px 8px rgba(0, 0, 0, 0.65);
-  transition: transform 100ms ease, box-shadow 150ms ease;
+  background: radial-gradient(circle, #120d03 0 3px, #ffe3a8 4px, #d9a441 100%);
+  border: 1px solid #fff0cf;
+  box-shadow: 0 0 0 4px rgba(242, 196, 109, 0.16), 0 3px 10px rgba(0, 0, 0, 0.6);
+  transition: transform 140ms ease, box-shadow 180ms ease;
 }
-
 .tactile-range::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 0 12px rgba(227, 186, 102, 0.5);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 7px rgba(242, 196, 109, 0.18), 0 0 20px rgba(242, 196, 109, 0.6);
 }
 
-/* Window drag region for integrated frameless title bar */
 .app-drag-region {
   -webkit-app-region: drag;
 }
@@ -177,24 +251,55 @@
   -webkit-app-region: no-drag;
 }
 
+/* Contenedor de scroll suave con bordes difuminados */
+.scroll-fade {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 90s linear infinite;
+  transform-origin: center;
+}
+.spin-reverse {
+  animation: spin-slow 140s linear infinite reverse;
+  transform-origin: center;
+}
+
 @keyframes vault-interior-enter {
   0% {
     opacity: 0;
-    transform: scale(0.965);
-    filter: brightness(1.35);
+    transform: scale(1.06);
+    filter: brightness(1.8) blur(8px);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-    filter: brightness(1);
+    transform: none;
+    filter: none;
+  }
+}
+.animate-vault-enter {
+  animation: vault-interior-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-.animate-vault-enter {
-  animation: vault-interior-enter 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 @media print {
+  html {
+    background: #ffffff !important;
+    color-scheme: light;
+  }
   body {
     background: #ffffff !important;
     color: #000000 !important;
@@ -203,11 +308,40 @@
   .no-print {
     display: none !important;
   }
+  .scroll-root,
+  .scroll-area {
+    overflow: visible !important;
+    height: auto !important;
+    mask-image: none !important;
+  }
+  /* Todos los contenedores crecen y quedan en blanco para que nada se recorte */
+  #root div {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
   .print-card {
     break-inside: avoid;
     page-break-inside: avoid;
     border: 2px solid #0f172a !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    transform: none !important;
+    backdrop-filter: none !important;
+    margin-bottom: 12px;
+  }
+  .print-card * {
+    color: #0f172a !important;
+  }
+  /* El código de recuperación se imprime completo */
+  .print-card p {
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border-color: #94a3b8 !important;
   }
 }

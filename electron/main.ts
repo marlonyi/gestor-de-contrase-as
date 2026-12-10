@@ -27,13 +27,13 @@ function createMainWindow(): void {
     height: 800,
     minWidth: 960,
     minHeight: 640,
-    backgroundColor: '#090c12',
+    backgroundColor: '#07080f',
     title: 'AegisVault',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#090c12',
-      symbolColor: '#e2ddd3',
+      color: '#07080f',
+      symbolColor: '#e3dfd4',
       height: 36,
     },
     webPreferences: {

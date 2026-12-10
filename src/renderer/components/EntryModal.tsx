@@ -6,8 +6,13 @@ import {
   IdentificationCard,
   Key,
   NotePencil,
+  User,
   X,
 } from '@phosphor-icons/react';
+import { motion } from 'motion/react';
+import { ServiceBrandAvatar } from './BrandMark';
+import { Guilloche } from './fx';
+import { Modal } from './Modal';
 import type { EntryCategory, VaultEntry } from '../../core/types';
 import {
   TactileChipToggle,
@@ -139,11 +144,12 @@ export const EntryModal: React.FC<EntryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl tactile-panel rounded-2xl overflow-hidden flex flex-col max-h-[88vh]">
-        <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-lg font-bold text-ivory-100">
+    <Modal onClose={onClose} className="max-w-xl">
+      <div className="w-full tactile-panel !bg-vault-900/95 rounded-3xl overflow-hidden flex flex-col max-h-[86vh]">
+        <div className="relative overflow-hidden px-6 py-5 border-b border-white/[0.06] flex items-center justify-between">
+          <Guilloche className="absolute right-4 -top-20 w-52 h-52" opacity={0.35} />
+          <div className="relative">
+            <h2 className="font-display text-xl font-bold text-ivory-100">
               {initialEntry ? 'Editar elemento guardado' : 'Guardar nuevo elemento'}
             </h2>
             <p className="text-[11px] text-slate-400">
@@ -153,33 +159,41 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-titanium p-1.5 rounded-lg text-slate-400 hover:text-ivory-100"
+            aria-label="Cerrar"
+            className="relative btn-titanium p-2 rounded-xl text-slate-400 hover:text-ivory-100"
           >
             <X size={16} weight="bold" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-1 tactile-slot rounded-2xl p-1">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={category === cat.id}
                 onClick={() => setCategory(cat.id)}
-                className={`py-2.5 px-2 rounded-xl border text-xs font-medium flex flex-col items-center gap-1.5 transition ${
-                  category === cat.id
-                    ? 'bg-brass-500/15 border-brass-400/50 text-brass-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                    : 'btn-titanium text-slate-400'
+                className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 transition-colors ${
+                  category === cat.id ? 'text-vault-950' : 'text-slate-400 hover:text-ivory-100'
                 }`}
               >
-                {cat.icon}
-                {cat.label}
+                {category === cat.id && (
+                  <motion.span
+                    layoutId="entry-category"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-br from-brass-300 to-brass-500"
+                  />
+                )}
+                <span className="relative">{cat.icon}</span>
+                <span className="relative">{cat.label}</span>
               </button>
             ))}
           </div>
 
           <TactileInput
             label="¿De qué sitio o servicio es? *"
+            icon={<ServiceBrandAvatar title={title} url={url} category={category} />}
             type="text"
             required
             autoFocus
@@ -192,6 +206,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             <>
               <TactileInput
                 label="Correo o nombre de usuario"
+                icon={<User size={19} weight="duotone" />}
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -209,7 +224,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                             ? 'text-brass-300'
                             : entropyBits >= 60
                               ? 'text-cobalt-400'
-                              : 'text-rose-400'
+                              : 'text-coral-400'
                         }`}
                       >
                         {entropyBits} bits
@@ -421,6 +436,6 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };

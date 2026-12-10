@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowsClockwise, Copy, Eye, EyeSlash } from '@phosphor-icons/react';
 import { siMastercard, siVisa } from 'simple-icons';
+import { Guilloche } from './fx';
 
 interface Card3DProps {
   title: string;
@@ -86,9 +87,17 @@ export const Card3D: React.FC<Card3DProps> = ({
             style={{
               backfaceVisibility: 'hidden',
               background:
-                'linear-gradient(135deg, #1b2436 0%, #0e1420 55%, #192132 100%)',
+                'linear-gradient(135deg, #262a4a 0%, #0d0f1c 52%, #231d3d 100%)',
             }}
           >
+            <Guilloche className="absolute -right-20 -top-16 w-[320px] h-[320px]" color="#A394FF" opacity={0.22} />
+            {/* Lámina holográfica que gira con el cursor */}
+            <div
+              className="pointer-events-none absolute inset-0 mix-blend-color-dodge opacity-30"
+              style={{
+                background: `conic-gradient(from ${tilt.gx * 3.6}deg at ${tilt.gx}% ${tilt.gy}%, transparent, #4fe0b5 70deg, #a394ff 130deg, #ff7084 190deg, #f2c46d 250deg, transparent 320deg)`,
+              }}
+            />
             {/* Dynamic specular sheen following mouse */}
             <div
               className="pointer-events-none absolute inset-0 opacity-45 transition-opacity"

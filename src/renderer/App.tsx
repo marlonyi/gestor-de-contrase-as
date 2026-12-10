@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import type { VaultHeaderSummary } from '../../electron/ipcHandlers';
 import type { UnlockedResponse } from '../../electron/preload';
 import type { VaultEntry, VaultSettings } from '../core/types';
@@ -67,41 +68,39 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col overflow-hidden bg-vault-950">
-      {/* Integrated dark frameless drag strip (matches 36px Windows titleBarOverlay) */}
-      <div className="no-print h-9 w-full bg-vault-950/95 border-b border-white/[0.05] app-drag-region flex items-center px-4 shrink-0 z-40">
-        <span className="etched-label text-slate-500">AEGISVAULT · OFFLINE ENCLAVE</span>
-      </div>
+    <MotionConfig reducedMotion="user">
+      <div className="h-screen w-full flex flex-col overflow-hidden bg-vault-950">
+        {/* Franja de arrastre (coincide con titleBarOverlay de Windows, 36px) */}
+        <div className="no-print h-9 w-full bg-vault-950 border-b border-white/[0.05] app-drag-region flex items-center gap-2 px-4 shrink-0 z-40">
+          <span className="text-xs text-slate-500">AegisVault</span>
+        </div>
 
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {!unlockedSummary ? (
-          <UnlockView
-            initialVault={lastVault}
-            lockReason={lockReason}
-            onUnlocked={handleUnlocked}
-          />
-        ) : (
-          <div className="animate-vault-enter h-full w-full overflow-hidden">
-            <VaultDashboard
-              summary={unlockedSummary}
-              entries={entries}
-              settings={settings}
-              clipboardCountdown={clipboardCountdown}
-              windowBlurred={windowBlurred}
-              onEntriesUpdated={(nextEntries, nextSummary) => {
-                setEntries(nextEntries);
-                if (nextSummary) setUnlockedSummary(nextSummary);
-              }}
-              onSummaryUpdated={(nextSummary) => {
-                setUnlockedSummary(nextSummary);
-                setLastVault(nextSummary);
-              }}
-              onSettingsUpdated={setSettings}
-              onLock={() => window.vaultApi.lockVault()}
-            />
-          </div>
-        )}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          {!unlockedSummary ? (
+            <UnlockView initialVault={lastVault} lockReason={lockReason} onUnlocked={handleUnlocked} />
+          ) : (
+            <div className="animate-vault-enter h-full w-full overflow-hidden">
+              <VaultDashboard
+                summary={unlockedSummary}
+                entries={entries}
+                settings={settings}
+                clipboardCountdown={clipboardCountdown}
+                windowBlurred={windowBlurred}
+                onEntriesUpdated={(nextEntries, nextSummary) => {
+                  setEntries(nextEntries);
+                  if (nextSummary) setUnlockedSummary(nextSummary);
+                }}
+                onSummaryUpdated={(nextSummary) => {
+                  setUnlockedSummary(nextSummary);
+                  setLastVault(nextSummary);
+                }}
+                onSettingsUpdated={setSettings}
+                onLock={() => window.vaultApi.lockVault()}
+              />
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 };

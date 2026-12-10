@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import {
   Bank,
   CreditCard,
@@ -8,9 +8,12 @@ import {
 } from '@phosphor-icons/react';
 import {
   siAirbnb,
+  siAnthropic,
   siApple,
   siBinance,
+  siCloudflare,
   siDiscord,
+  siDocker,
   siDropbox,
   siEpicgames,
   siFacebook,
@@ -24,56 +27,68 @@ import {
   siMercadopago,
   siNetflix,
   siNotion,
+  siNubank,
   siPaypal,
   siPlaystation,
   siProton,
   siReddit,
+  siSnapchat,
   siSpotify,
   siSteam,
   siStripe,
   siTelegram,
   siTiktok,
   siTwitch,
+  siTrello,
   siUber,
+  siVercel,
   siVisa,
   siWhatsapp,
+  siWise,
   siX,
   siYoutube,
+  siZoom,
   type SimpleIcon,
 } from 'simple-icons';
 import type { EntryCategory } from '../../core/types';
 
 /**
- * Custom geometric brushed-brass emblem for AegisVault.
+ * Emblema de AegisVault: escudo hexagonal con dial de combinación y lámina holográfica.
  */
-export const AegisEmblem: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
-  <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-    <defs>
-      <linearGradient id="aegisBrassGrad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#F3D99B" />
-        <stop offset="55%" stopColor="#D4A853" />
-        <stop offset="100%" stopColor="#9E7428" />
-      </linearGradient>
-    </defs>
-    {/* Hexagonal armored vault crest */}
-    <path
-      d="M18 2.5L31.5 10.25V25.75L18 33.5L4.5 25.75V10.25L18 2.5Z"
-      fill="#101622"
-      stroke="url(#aegisBrassGrad)"
-      strokeWidth="2"
-    />
-    {/* Inner precision vault ring */}
-    <circle cx="18" cy="18" r="8.2" stroke="url(#aegisBrassGrad)" strokeWidth="1.4" strokeOpacity="0.6" />
-    {/* 3-spoke geometric lock core */}
-    <path
-      d="M18 11.2V18M18 18L23.8 21.4M18 18L12.2 21.4"
-      stroke="url(#aegisBrassGrad)"
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-    <circle cx="18" cy="18" r="2.6" fill="url(#aegisBrassGrad)" />
-  </svg>
-);
+export const AegisEmblem: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFE3A8" />
+          <stop offset="45%" stopColor="#F2C46D" />
+          <stop offset="75%" stopColor="#4FE0B5" />
+          <stop offset="100%" stopColor="#A394FF" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M24 3 42 12.5V27c0 8.5-7.4 14.6-18 18C13.400 41.600 6 35.500 6 27V12.500L24 3Z"
+        fill="#111423"
+        stroke={`url(#${id})`}
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="24"
+        cy="23"
+        r="10.500"
+        stroke={`url(#${id})`}
+        strokeWidth="1.6"
+        strokeDasharray="2.2 3.3"
+        className="spin-slow"
+        style={{ transformOrigin: '24px 23px', animationDuration: '14s' }}
+      />
+      <circle cx="24" cy="21" r="4.200" fill={`url(#${id})`} />
+      <path d="M22.200 23.500h3.600l1.500 7.500h-6.600l1.500-7.500Z" fill={`url(#${id})`} />
+    </svg>
+  );
+};
 
 interface BrandMatcher {
   keywords: string[];
@@ -87,7 +102,7 @@ const BRAND_CATALOG: BrandMatcher[] = [
   { keywords: ['github'], icon: siGithub, lightAccent: '#E2DDD3' },
   { keywords: ['gitlab'], icon: siGitlab },
   { keywords: ['netflix'], icon: siNetflix },
-  { keywords: ['instagram', 'ig'], icon: siInstagram },
+  { keywords: ['instagram'], icon: siInstagram },
   { keywords: ['spotify'], icon: siSpotify },
   { keywords: ['discord'], icon: siDiscord },
   { keywords: ['paypal'], icon: siPaypal, lightAccent: '#5B9BFF' },
@@ -114,7 +129,22 @@ const BRAND_CATALOG: BrandMatcher[] = [
   { keywords: ['playstation', 'psn'], icon: siPlaystation, lightAccent: '#6B9BFF' },
   { keywords: ['uber'], icon: siUber, lightAccent: '#E2DDD3' },
   { keywords: ['airbnb'], icon: siAirbnb },
+  { keywords: ['claude', 'anthropic'], icon: siAnthropic, lightAccent: '#E3DFD4' },
+  { keywords: ['cloudflare'], icon: siCloudflare },
+  { keywords: ['docker'], icon: siDocker },
+  { keywords: ['nubank'], icon: siNubank, lightAccent: '#B66DFF' },
+  { keywords: ['snapchat'], icon: siSnapchat },
+  { keywords: ['trello'], icon: siTrello, lightAccent: '#5B9BFF' },
+  { keywords: ['vercel'], icon: siVercel, lightAccent: '#E3DFD4' },
+  { keywords: ['wise'], icon: siWise },
+  { keywords: ['zoom'], icon: siZoom },
 ];
+
+/** Color de marca de una entrada, usado para teñir su vista de detalle. */
+export function brandAccent(title: string, url?: string): string | null {
+  const matched = matchBrandIcon(title, url);
+  return matched ? matched.lightAccent ?? `#${matched.icon.hex}` : null;
+}
 
 export function matchBrandIcon(title: string, url?: string): BrandMatcher | null {
   const haystack = `${title} ${url ?? ''}`.toLowerCase();
@@ -172,7 +202,7 @@ export const ServiceBrandAvatar: React.FC<ServiceBrandAvatarProps> = ({
 
   return (
     <div
-      className={`${boxClass} bg-vault-850 border border-brass-500/25 flex items-center justify-center shrink-0 text-brass-300`}
+      className={`${boxClass} bg-gradient-to-br from-brass-500/20 to-cobalt-500/10 border border-brass-500/30 flex items-center justify-center shrink-0 text-brass-300`}
     >
       {isBank ? (
         <Bank size={iconSize} weight="duotone" />

@@ -10,14 +10,16 @@ import {
   Key,
   Printer,
   QrCode,
-  ShieldCheck,
   UploadSimple,
   Usb,
   Warning,
 } from '@phosphor-icons/react';
 import type { VaultHeaderSummary } from '../../../electron/ipcHandlers';
 import type { GeneratedShareOutput, RemovableDriveInfo, VaultSettings } from '../../core/types';
-import { TactileInput, TactileSlider, TactileSwitch, TiltCard3D } from './TactileUI';
+import { motion } from 'motion/react';
+import { TactileInput, TactileSlider, TactileSwitch } from './TactileUI';
+import { EASE_OUT, Guilloche, SmoothScroll, SpotlightCard } from './fx';
+import { PixelStego, TwinSlots } from './SecurityVisuals';
 import { ShamirCore3D, UsbKey3D } from './Visual3D';
 
 interface SecurityCenterProps {
@@ -69,6 +71,12 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
   useEffect(() => {
     refreshUsb();
   }, []);
+
+  const panelMotion = {
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.45, ease: EASE_OUT },
+  };
 
   const handleGenerateShamir = async () => {
     setBusy(true);
@@ -222,55 +230,72 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
     setStatusMsg({ type: 'ok', text: 'Preferencias guardadas.' });
   };
 
-  return (
-    <div className="flex-1 overflow-y-auto p-8 space-y-6">
-      <div className="no-print space-y-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-ivory-100 flex items-center gap-2.5">
-            <ShieldCheck size={26} weight="duotone" className="text-brass-400" />
-            Escudo y Respaldos
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Capas extra para que nunca pierdas tus contraseñas y nadie más pueda acceder a ellas.
-          </p>
-        </div>
+  const tabs = [
+    { id: 'shamir', label: 'Tarjetas QR', icon: QrCode, color: '#F2C46D', blurb: 'Reparte tu llave en pedazos para no perderla nunca.' },
+    { id: 'usb', label: 'Llave USB', icon: Usb, color: '#4FE0B5', blurb: 'Convierte una memoria USB en la segunda llave.' },
+    { id: 'duress', label: 'Señuelo', icon: Ghost, color: '#A394FF', blurb: 'Una segunda bóveda creíble para emergencias.' },
+    { id: 'stego', label: 'Foto PNG', icon: ImageSquare, color: '#7DD3FC', blurb: 'Esconde tu respaldo a la vista de todos.' },
+    { id: 'preferences', label: 'Preferencias', icon: GearSix, color: '#F9A8D4', blurb: 'Decide cuándo se bloquea y qué se limpia.' },
+  ] as const;
+  const current = tabs.find((t) => t.id === tab)!;
 
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: 'shamir', label: 'Tarjetas QR de Emergencia', icon: <QrCode size={15} weight="duotone" /> },
-              { id: 'usb', label: 'Llave Física USB', icon: <Usb size={15} weight="duotone" /> },
-              { id: 'duress', label: 'Caja Fuerte Señuelo', icon: <Ghost size={15} weight="duotone" /> },
-              { id: 'stego', label: 'Respaldo en Foto PNG', icon: <ImageSquare size={15} weight="duotone" /> },
-              { id: 'preferences', label: 'Preferencias', icon: <GearSix size={15} weight="duotone" /> },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setTab(item.id);
-                setStatusMsg(null);
-              }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 border transition ${
-                tab === item.id
-                  ? 'bg-brass-500/15 border-brass-400/50 text-brass-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                  : 'btn-titanium text-slate-400'
-              }`}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
+  return (
+    <SmoothScroll className="flex-1" contentClassName="p-7 pb-12" accent={current.color}>
+      <div className="max-w-4xl mx-auto space-y-5">
+        <header className="no-print tactile-panel rounded-3xl overflow-hidden p-6">
+          <Guilloche color={current.color} className="absolute -right-12 -top-24 w-80 h-80" opacity={0.45} />
+          <h2 className="relative font-display text-3xl font-extrabold">Escudo y respaldos</h2>
+          <motion.p
+            key={tab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative text-[13px] text-slate-300 mt-1"
+          >
+            {current.blurb}
+          </motion.p>
+
+          <div role="tablist" className="relative mt-5 tactile-slot rounded-2xl p-1 flex gap-1">
+            {tabs.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(item.id);
+                    setStatusMsg(null);
+                  }}
+                  className={`relative flex-1 py-2.5 px-1 rounded-xl text-xs font-semibold transition-colors ${
+                    active ? 'text-vault-950' : 'text-slate-400 hover:text-ivory-100'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="security-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-xl"
+                      style={{ background: item.color, boxShadow: `0 8px 24px -8px ${item.color}` }}
+                    />
+                  )}
+                  <span className="relative flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Icon size={16} weight={active ? 'fill' : 'duotone'} />
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
 
       {statusMsg && (
         <div
           className={`no-print p-4 rounded-xl border text-xs flex items-start gap-2.5 ${
             statusMsg.type === 'ok'
               ? 'bg-brass-500/10 border-brass-500/35 text-brass-300'
-              : 'bg-rose-500/10 border-rose-500/35 text-rose-200'
+              : 'bg-coral-400/10 border-coral-400/40 text-coral-300'
           }`}
         >
           {statusMsg.type === 'ok' ? (
@@ -284,8 +309,8 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
       {/* TAB: SHAMIR QR */}
       {tab === 'shamir' && (
-        <div className="space-y-6">
-          <div className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-4xl">
+        <motion.div {...panelMotion} className="space-y-5">
+          <div className="no-print p-6 rounded-3xl tactile-panel space-y-5 max-w-4xl">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
               <div className="md:col-span-2 space-y-4">
                 <div className="flex items-start justify-between gap-4">
@@ -368,9 +393,9 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl">
                 {generatedShares.map((share) => (
-                  <TiltCard3D
+                  <SpotlightCard
                     key={share.index}
-                    className="print-card p-4 rounded-2xl tactile-panel flex flex-col items-center text-center space-y-3"
+                    className="print-card p-4 rounded-3xl tactile-panel flex flex-col items-center text-center space-y-3"
                   >
                     <div className="w-full flex items-center justify-between text-xs">
                       <span className="font-bold text-brass-300">
@@ -407,14 +432,14 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
                       <DownloadSimple size={15} weight="duotone" />
                       Guardar archivo .share
                     </button>
-                  </TiltCard3D>
+                  </SpotlightCard>
                 ))}
               </div>
             </div>
           )}
 
           {summary.recovery?.enabled && (
-            <div className="no-print p-6 rounded-2xl tactile-panel space-y-3 max-w-3xl">
+            <div className="no-print p-6 rounded-3xl tactile-panel space-y-3 max-w-3xl">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-ivory-100">Probar mis copias ahora</h3>
@@ -460,12 +485,12 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
               </button>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* TAB: USB KEYFILE & MASTER PASSWORD */}
       {tab === 'usb' && (
-        <div className="no-print grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-4xl items-start">
+        <motion.div {...panelMotion} className="no-print grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
           <div className="tactile-panel rounded-2xl p-4 flex flex-col items-center text-center space-y-2">
             <UsbKey3D connected={usbDrives.length > 0} />
             <span className="etched-label text-brass-300">
@@ -480,7 +505,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
           <form
             onSubmit={handleChangeCredentials}
-            className="lg:col-span-2 p-6 rounded-2xl tactile-panel space-y-5"
+            className="lg:col-span-2 p-6 rounded-3xl tactile-panel space-y-5"
           >
           <div className="flex items-start justify-between">
             <div>
@@ -576,15 +601,17 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
             {busy ? 'Actualizando...' : 'Guardar cambios'}
           </button>
           </form>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB: DURESS VAULT */}
       {tab === 'duress' && (
-        <form
+        <motion.form
+          {...panelMotion}
           onSubmit={handleSetupDuress}
-          className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-2xl"
+          className="no-print p-6 rounded-3xl tactile-panel space-y-5"
         >
+          <TwinSlots />
           <div>
             <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
               <Ghost size={20} weight="duotone" className="text-brass-400" />
@@ -646,12 +673,13 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           >
             {busy ? 'Guardando...' : 'Activar Caja Fuerte Señuelo'}
           </button>
-        </form>
+        </motion.form>
       )}
 
       {/* TAB: PNG STEGO */}
       {tab === 'stego' && (
-        <div className="no-print p-6 rounded-2xl tactile-panel space-y-5 max-w-2xl">
+        <motion.div {...panelMotion} className="no-print p-6 rounded-3xl tactile-panel space-y-5">
+          <PixelStego />
           <div>
             <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
               <ImageSquare size={20} weight="duotone" className="text-brass-400" />
@@ -702,12 +730,12 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
             <ImageSquare size={17} weight="duotone" />
             {busy ? 'Ocultando respaldo...' : 'Guardar Respaldo en Foto (.png)'}
           </button>
-        </div>
+        </motion.div>
       )}
 
       {/* TAB: PREFERENCES */}
       {tab === 'preferences' && (
-        <div className="no-print p-6 rounded-2xl tactile-panel space-y-6 max-w-xl">
+        <motion.div {...panelMotion} className="no-print p-6 rounded-3xl tactile-panel space-y-6">
           <h3 className="font-display text-lg font-bold text-ivory-100">Preferencias de sesión</h3>
 
           <TactileSlider
@@ -745,8 +773,9 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           >
             Guardar preferencias
           </button>
-        </div>
+        </motion.div>
       )}
-    </div>
+      </div>
+    </SmoothScroll>
   );
 };

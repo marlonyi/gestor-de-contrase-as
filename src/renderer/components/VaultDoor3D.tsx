@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { createCombinationDial, createDepositWall } from './vaultRoom';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 interface VaultDoor3DProps {
   passwordLength: number;
@@ -26,17 +28,20 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
     if (!container) return;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x090c12, 0.065);
+    scene.fog = new THREE.FogExp2(0x07080f, 0.065);
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
 
     // Offset camera right so the vault sits cleanly on the left side while locked (zero canvas resizing!)
-    const IDLE_CAM_X = 2.05;
-    const IDLE_CAM_Z = 8.4;
-    camera.position.set(IDLE_CAM_X, 0, IDLE_CAM_Z);
-    camera.lookAt(IDLE_CAM_X, 0, 0);
+    const IDLE_CAM_Z = 12.6;
+    const IDLE_CAM_Y = -0.05; // deja aire al dial de combinación
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(18)) * IDLE_CAM_Z;
+    // Centra la puerta en la columna izquierda (el panel ocupa ~46% de la derecha)
+    let idleCamX = 0.46 * halfHeight * (width / height);
+    camera.position.set(idleCamX, IDLE_CAM_Y, IDLE_CAM_Z);
+    camera.lookAt(idleCamX, IDLE_CAM_Y, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -46,8 +51,14 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.2;
     container.appendChild(renderer.domElement);
+
+    // Mapa de entorno generado localmente: sin él, el metal se ve negro
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTexture;
+    scene.environmentIntensity = 0.65;
 
     // --- Studio & Vault Interior Lighting ---
     scene.add(new THREE.AmbientLight(0xcfdaf0, 0.5));
@@ -277,9 +288,44 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
     hubCap.position.z = 0.19;
     wheelGroup.add(hubCap);
 
+    // --- Cuarto de la bóveda: pared de cajillas, dial numerado y linterna ---
+    scene.add(createDepositWall());
+
+    const { dial, marker } = createCombinationDial();
+    assemblyGroup.add(dial, marker);
+
+    const flashlight = new THREE.PointLight(0xffd9a0, 14, 7, 1.6);
+    flashlight.position.set(0, 0, 1.2);
+    scene.add(flashlight);
+
+    // --- Polvo en suspensión ---
+    const dustCount = 420;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 2.4 + Math.random() * 3.2;
+      dustPositions[i * 3] = Math.cos(a) * r;
+      dustPositions[i * 3 + 1] = Math.sin(a) * r;
+      dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 3;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dust = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({
+        color: 0xffe3a8,
+        size: 0.032,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    assemblyGroup.add(dust);
+
     // --- Pointer Parallax & Smooth 3-Phase Opening ---
-    let pointerX = 0;
-    let pointerY = 0;
+    let pointerX = -0.75;
+    let pointerY = -0.35;
     const onPointerMove = (e: MouseEvent) => {
       pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
       pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -307,12 +353,25 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         isOpening: opening,
       } = stateRef.current;
 
+      dust.rotation.z = t * (unlocking ? 0.5 : 0.035);
+      const dialTarget = unlocking ? dial.rotation.z + 0.09 : pLen * ((Math.PI * 2) / 96) * 5;
+      dial.rotation.z += (dialTarget - dial.rotation.z) * 0.12;
+      dial.visible = marker.visible = !opening;
+
+      // La linterna sigue al cursor sobre la pared
+      const lightX = idleCamX + pointerX * halfHeight * camera.aspect;
+      const lightY = IDLE_CAM_Y - pointerY * halfHeight;
+      flashlight.position.x += (lightX - flashlight.position.x) * 0.08;
+      flashlight.position.y += (lightY - flashlight.position.y) * 0.08;
+      flashlight.intensity = opening ? 0 : 14;
+
       if (opening) {
         openElapsed += dt;
 
         // 1) Pan camera smoothly from left-framed to dead-center (0.0s -> 0.55s)
         const centerT = easeInOutCubic(Math.min(openElapsed / 0.55, 1));
-        const camX = IDLE_CAM_X * (1 - centerT);
+        const camX = idleCamX * (1 - centerT);
+        const camY = IDLE_CAM_Y * (1 - centerT);
 
         // 2) Wheel spins decisively & 8 bolts retract completely (0.0s -> 0.50s)
         const spinT = Math.min(openElapsed / 0.5, 1);
@@ -339,10 +398,10 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         // 5) Camera flies forward THROUGH the open doorway into the 3D tunnel (0.95s -> 1.75s)
         const dollyRaw = Math.max(0, Math.min((openElapsed - 0.92) / 0.82, 1));
         const dollyEased = easeInOutCubic(dollyRaw);
-        const camZ = IDLE_CAM_Z - dollyEased * 11.4; // 8.4 -> -3.0 (inside the tunnel!)
+        const camZ = IDLE_CAM_Z - dollyEased * (IDLE_CAM_Z + 3); // termina dentro del túnel
 
-        camera.position.set(camX, 0, camZ);
-        camera.lookAt(camX * 0.6, 0, camZ - 6.0);
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(camX * 0.6, camY, camZ - 6.0);
 
         // Straighten any idle parallax
         assemblyGroup.rotation.x += (0 - assemblyGroup.rotation.x) * 0.14;
@@ -357,8 +416,8 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         tunnelLightNear.intensity = 0;
         tunnelLightFar.intensity = 0;
 
-        camera.position.set(IDLE_CAM_X, 0, IDLE_CAM_Z);
-        camera.lookAt(IDLE_CAM_X, 0, 0);
+        camera.position.set(idleCamX, IDLE_CAM_Y, IDLE_CAM_Z);
+        camera.lookAt(idleCamX, IDLE_CAM_Y, 0);
 
         const targetAngle = unlocking
           ? currentWheelAngle - 0.14
@@ -398,6 +457,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
+      idleCamX = 0.46 * halfHeight * (w / h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -407,6 +467,8 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mousemove', onPointerMove);
+      envTexture.dispose();
+      pmrem.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

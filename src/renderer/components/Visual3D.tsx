@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 function createBaseScene(container: HTMLDivElement, camZ: number) {
   const scene = new THREE.Scene();
@@ -14,6 +15,11 @@ function createBaseScene(container: HTMLDivElement, camZ: number) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
   container.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  pmrem.dispose();
 
   scene.add(new THREE.AmbientLight(0xdbe4f5, 0.55));
   const key = new THREE.DirectionalLight(0xffe7bf, 2.5);
@@ -59,7 +65,7 @@ export const ShamirCore3D: React.FC<{ totalShares: number; threshold: number }> 
     const { scene, camera, renderer, resizeObserver } = createBaseScene(container, 5.8);
 
     const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xdca94e,
+      color: 0xf2c46d,
       emissive: 0x5c3e0f,
       emissiveIntensity: 0.45,
       metalness: 0.9,
@@ -189,7 +195,7 @@ export const UsbKey3D: React.FC<{ connected: boolean }> = ({ connected }) => {
       roughness: 0.2,
     });
     const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xdca94e,
+      color: 0xf2c46d,
       metalness: 0.92,
       roughness: 0.22,
     });
@@ -277,7 +283,7 @@ export const HealthGyro3D: React.FC<{ score: number }> = ({ score }) => {
     const { scene, camera, renderer, resizeObserver } = createBaseScene(container, 5.2);
 
     const coreMat = new THREE.MeshStandardMaterial({
-      color: 0xdca94e,
+      color: 0xf2c46d,
       emissive: 0x5c3e0f,
       emissiveIntensity: 0.6,
       metalness: 0.88,
@@ -305,7 +311,7 @@ export const HealthGyro3D: React.FC<{ score: number }> = ({ score }) => {
       const t = clock.getElapsedTime();
       const s = scoreRef.current;
 
-      const targetColor = s >= 85 ? 0xe3ba66 : s >= 55 ? 0xf59e0b : 0xf43f5e;
+      const targetColor = s >= 85 ? 0x4fe0b5 : s >= 55 ? 0xf2c46d : 0xff7084;
       coreMat.color.lerp(new THREE.Color(targetColor), 0.08);
       coreMat.emissive.lerp(new THREE.Color(targetColor), 0.08);
       coreMat.emissiveIntensity = s >= 85 ? 0.35 : 0.7;
