@@ -32,6 +32,7 @@ import {
   verifyActivePassword,
   verifyRecoverySharesDryRun,
 } from '../src/core/vault';
+import { copyVaultToFolder, isSameFolder } from './backup';
 import {
   createKeyfileAtPath,
   listRemovableDrives,
@@ -40,6 +41,7 @@ import {
   readVaultFile,
   saveAppConfig,
   writeVaultFileAtomic,
+  type BackupConfig,
 } from './storage';
 
 interface ActiveSession {
@@ -66,7 +68,12 @@ export interface VaultHeaderSummary {
   };
 }
 
+export interface BackupStatus extends Partial<BackupConfig> {
+  enabled: boolean;
+}
+
 let activeSession: ActiveSession | null = null;
+let backupQueue: Promise<unknown> = Promise.resolve();
 let autoLockTimer: NodeJS.Timeout | null = null;
 let clipboardTimer: NodeJS.Timeout | null = null;
 let clipboardInterval: NodeJS.Timeout | null = null;
@@ -160,6 +167,58 @@ function requireSession(): ActiveSession {
   return activeSession;
 }
 
+async function getBackupStatus(vaultId: string): Promise<BackupStatus> {
+  const config = (await loadAppConfig(app.getPath('userData'))).backups?.[vaultId];
+  return config ? { enabled: true, ...config } : { enabled: false };
+}
+
+async function setBackupConfig(vaultId: string, config: BackupConfig | null): Promise<void> {
+  const userData = app.getPath('userData');
+  const backups = { ...(await loadAppConfig(userData)).backups };
+  if (config) backups[vaultId] = config;
+  else delete backups[vaultId];
+  await saveAppConfig(userData, { backups });
+}
+
+/** Nunca lanza: un fallo de la copia no puede impedir que se guarde la bóveda. */
+function runBackup(filePath: string, vaultFile: VaultFile): Promise<BackupStatus> {
+  const task = async (): Promise<BackupStatus> => {
+    const { vaultId } = vaultFile.header;
+    const current = await getBackupStatus(vaultId);
+    if (!current.enabled || !current.folder) return { enabled: false };
+
+    let next: BackupConfig;
+    try {
+      const target = await copyVaultToFolder(vaultFile, filePath, current.folder);
+      next = { folder: current.folder, filePath: target, lastSuccessAt: new Date().toISOString() };
+    } catch (error) {
+      next = {
+        folder: current.folder,
+        filePath: current.filePath,
+        lastSuccessAt: current.lastSuccessAt,
+        error: (error as Error).message,
+      };
+    }
+    await setBackupConfig(vaultId, next);
+    const status: BackupStatus = { enabled: true, ...next };
+    getMainWindow()?.webContents.send('vault:backup-status', status);
+    return status;
+  };
+
+  // En serie, para que dos guardados seguidos no escriban a la vez
+  const result = backupQueue.then(task).catch(
+    (error): BackupStatus => ({ enabled: true, error: (error as Error).message })
+  );
+  backupQueue = result;
+  return result;
+}
+
+/** Guarda la bóveda en el disco y actualiza su copia automática. */
+async function saveVault(filePath: string, vaultFile: VaultFile): Promise<void> {
+  await writeVaultFileAtomic(filePath, vaultFile);
+  await runBackup(filePath, vaultFile);
+}
+
 async function persistActiveSession(): Promise<void> {
   const session = requireSession();
   const updated = encryptVaultPayload(
@@ -169,7 +228,7 @@ async function persistActiveSession(): Promise<void> {
     session.vaultFile,
     session.activeSlotIndex
   );
-  await writeVaultFileAtomic(session.filePath, updated);
+  await saveVault(session.filePath, updated);
   session.vaultFile = updated;
 }
 
@@ -314,7 +373,7 @@ export function registerIpcHandlers(): void {
           keyfileBytes,
           keyfileHint: args.keyfileHint,
         });
-        await writeVaultFileAtomic(args.filePath, session.vaultFile);
+        await saveVault(args.filePath, session.vaultFile);
         await saveAppConfig(app.getPath('userData'), { lastVaultPath: args.filePath });
 
         activeSession = {
@@ -361,6 +420,7 @@ export function registerIpcHandlers(): void {
           activeSlotIndex: session.activeSlotIndex,
         };
         resetAutoLockTimer();
+        void runBackup(args.filePath, session.vaultFile);
 
         return {
           summary: summarizeHeader(args.filePath, session.vaultFile),
@@ -506,6 +566,41 @@ export function registerIpcHandlers(): void {
     return session.payload.entries;
   });
 
+  // --- Copia automática ---
+  ipcMain.handle('backup:status', async () => {
+    const session = requireSession();
+    return getBackupStatus(session.vaultFile.header.vaultId);
+  });
+
+  ipcMain.handle('backup:choose-folder', async () => {
+    const session = requireSession();
+    const win = getMainWindow();
+    const res = await dialog.showOpenDialog(win ?? undefined!, {
+      title: 'Elegir carpeta para la copia automática',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (res.canceled || res.filePaths.length === 0) return null;
+    const folder = res.filePaths[0];
+    if (isSameFolder(folder, path.dirname(session.filePath))) {
+      throw new Error('Elige una carpeta distinta a la que ya contiene tu bóveda.');
+    }
+    await setBackupConfig(session.vaultFile.header.vaultId, { folder });
+    return runBackup(session.filePath, session.vaultFile);
+  });
+
+  ipcMain.handle('backup:run-now', async () => {
+    const session = requireSession();
+    return runBackup(session.filePath, session.vaultFile);
+  });
+
+  ipcMain.handle('backup:disable', async () => {
+    const session = requireSession();
+    await setBackupConfig(session.vaultFile.header.vaultId, null);
+    const status: BackupStatus = { enabled: false };
+    getMainWindow()?.webContents.send('vault:backup-status', status);
+    return status;
+  });
+
   // --- Clipboard Guard ---
   ipcMain.handle('clipboard:copy-secret', async (_ev, secret: string) => {
     const session = requireSession();
@@ -581,7 +676,7 @@ export function registerIpcHandlers(): void {
           keyfileBytes,
           args.newKeyfileHint
         );
-        await writeVaultFileAtomic(session.filePath, updated);
+        await saveVault(session.filePath, updated);
         session.vaultFile = updated;
         session.activeSlotIndex = 0;
         return summarizeHeader(session.filePath, updated);
@@ -604,7 +699,7 @@ export function registerIpcHandlers(): void {
         args.threshold,
         session.activeSlotIndex
       );
-      await writeVaultFileAtomic(session.filePath, updatedVaultFile);
+      await saveVault(session.filePath, updatedVaultFile);
       session.vaultFile = updatedVaultFile;
 
       const sharesWithQr = await attachQrCodes(shares);
@@ -646,7 +741,7 @@ export function registerIpcHandlers(): void {
           keyfileBytes,
           args.newKeyfileHint
         );
-        await writeVaultFileAtomic(args.filePath, recovered.vaultFile);
+        await saveVault(args.filePath, recovered.vaultFile);
         await saveAppConfig(app.getPath('userData'), { lastVaultPath: args.filePath });
 
         activeSession = {
@@ -735,7 +830,7 @@ export function registerIpcHandlers(): void {
           keyfileBytes,
           initialEntries
         );
-        await writeVaultFileAtomic(session.filePath, updatedVaultFile);
+        await saveVault(session.filePath, updatedVaultFile);
         session.vaultFile = updatedVaultFile;
         session.activeSlotIndex = activeSlotIndex;
         return summarizeHeader(session.filePath, updatedVaultFile);

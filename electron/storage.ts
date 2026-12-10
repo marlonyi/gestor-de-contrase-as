@@ -112,8 +112,17 @@ export async function listRemovableDrives(): Promise<RemovableDriveInfo[]> {
   }
 }
 
+export interface BackupConfig {
+  folder: string;
+  filePath?: string;
+  lastSuccessAt?: string;
+  error?: string;
+}
+
 export interface LocalAppConfig {
   lastVaultPath?: string;
+  /** Copia automática por bóveda, indexada por vaultId. */
+  backups?: Record<string, BackupConfig>;
 }
 
 export async function loadAppConfig(userDataDir: string): Promise<LocalAppConfig> {
@@ -126,8 +135,10 @@ export async function loadAppConfig(userDataDir: string): Promise<LocalAppConfig
   }
 }
 
-export async function saveAppConfig(userDataDir: string, config: LocalAppConfig): Promise<void> {
+/** Combina con lo ya guardado para no borrar otros ajustes. */
+export async function saveAppConfig(userDataDir: string, changes: LocalAppConfig): Promise<void> {
   const configPath = path.join(userDataDir, 'aegis-config.json');
+  const merged = { ...(await loadAppConfig(userDataDir)), ...changes };
   await fs.mkdir(userDataDir, { recursive: true });
-  await fs.writeFile(configPath, JSON.stringify(config, null, 2), 'utf8');
+  await fs.writeFile(configPath, JSON.stringify(merged, null, 2), 'utf8');
 }

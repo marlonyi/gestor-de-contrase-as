@@ -1,0 +1,11 @@
+/* En el celular la página entera se desplaza, a diferencia de la app de escritorio */
+body {
+  overflow: auto;
+  min-height: 100dvh;
+}
+
+/* 16px evita que iOS haga zoom al tocar un campo */
+input.field-input,
+input.web-search {
+  font-size: 16px;
+}

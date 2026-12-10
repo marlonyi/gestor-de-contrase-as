@@ -5,7 +5,8 @@ import { TactileInput } from './TactileUI';
 import type { VaultHeaderSummary } from '../../../electron/ipcHandlers';
 import type { PasswordHealthReport, VaultEntry, VaultSettings } from '../../core/types';
 import { EntryModal, type EntryPreset } from './EntryModal';
-import { SecurityCenter } from './SecurityCenter';
+import { SecurityCenter, type SecTab } from './SecurityCenter';
+import { BackupAlert } from './BackupPanel';
 import { Modal } from './Modal';
 import { SECTION_TITLES, Sidebar, type NavSection } from './dashboard/Sidebar';
 import { EntryBrowser } from './dashboard/EntryBrowser';
@@ -37,6 +38,7 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
   onLock,
 }) => {
   const [nav, setNav] = useState<NavSection>('all');
+  const [securityTab, setSecurityTab] = useState<SecTab>('shamir');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(entries[0]?.id ?? null);
   const [modalState, setModalState] = useState<
@@ -151,7 +153,10 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
     <div className="h-full w-full vault-chassis text-ivory-100 flex overflow-hidden">
       <Sidebar
         nav={nav}
-        onNavigate={setNav}
+        onNavigate={(next) => {
+          setSecurityTab('shamir');
+          setNav(next);
+        }}
         onNew={() => setModalState({ mode: 'new' })}
         onLock={onLock}
         summary={summary}
@@ -163,6 +168,8 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
 
       {nav === 'security' ? (
         <SecurityCenter
+          key={securityTab}
+          initialTab={securityTab}
           summary={summary}
           settings={settings}
           onSummaryUpdated={onSummaryUpdated}
@@ -208,6 +215,13 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
           onTrash={setConfirmTrashEntry}
         />
       )}
+
+      <BackupAlert
+        onReview={() => {
+          setSecurityTab('backup');
+          setNav('security');
+        }}
+      />
 
       <AnimatePresence>
         {modalState && (

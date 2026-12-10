@@ -8,7 +8,7 @@ import type {
   VaultEntry,
   VaultSettings,
 } from '../src/core/types';
-import type { VaultHeaderSummary } from './ipcHandlers';
+import type { BackupStatus, VaultHeaderSummary } from './ipcHandlers';
 
 export interface UnlockedResponse {
   summary: VaultHeaderSummary;
@@ -105,6 +105,12 @@ export interface VaultApi {
   exportVaultToPng: (args: { carrierPngPath?: string | null }) => Promise<string | null>;
   importVaultFromPng: () => Promise<VaultHeaderSummary | null>;
 
+  getBackupStatus: () => Promise<BackupStatus>;
+  chooseBackupFolder: () => Promise<BackupStatus | null>;
+  runBackupNow: () => Promise<BackupStatus>;
+  disableBackup: () => Promise<BackupStatus>;
+  onBackupStatus: (callback: (status: BackupStatus) => void) => () => void;
+
   onVaultLocked: (callback: (reason: 'manual' | 'timeout' | 'system') => void) => () => void;
   onClipboardCountdown: (callback: (secondsLeft: number) => void) => () => void;
 }
@@ -149,6 +155,16 @@ const vaultApi: VaultApi = {
   pickPngDialog: () => ipcRenderer.invoke('dialog:pick-png'),
   exportVaultToPng: (args) => ipcRenderer.invoke('stego:export-png', args),
   importVaultFromPng: () => ipcRenderer.invoke('stego:import-png'),
+
+  getBackupStatus: () => ipcRenderer.invoke('backup:status'),
+  chooseBackupFolder: () => ipcRenderer.invoke('backup:choose-folder'),
+  runBackupNow: () => ipcRenderer.invoke('backup:run-now'),
+  disableBackup: () => ipcRenderer.invoke('backup:disable'),
+  onBackupStatus: (callback) => {
+    const listener = (_ev: Electron.IpcRendererEvent, status: BackupStatus) => callback(status);
+    ipcRenderer.on('vault:backup-status', listener);
+    return () => ipcRenderer.removeListener('vault:backup-status', listener);
+  },
 
   onVaultLocked: (callback) => {
     const listener = (_ev: Electron.IpcRendererEvent, reason: 'manual' | 'timeout' | 'system') =>

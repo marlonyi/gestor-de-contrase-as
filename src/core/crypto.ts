@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { argon2id } from '@noble/hashes/argon2';
+import { canonicalJson, payloadAadText, primaryWrapAadText, slotAadText } from './aad';
 import type { KdfParams, VaultHeader, WrappedKey } from './types';
 
 export const DEFAULT_KDF_PARAMS: KdfParams = {
@@ -141,37 +142,10 @@ export function unwrapKey(wrappingKey: Buffer, wrapped: WrappedKey, aad: Buffer)
   );
 }
 
-/**
- * Deterministic canonical JSON serialization for AAD so any header tampering
- * invalidates the AES-256-GCM authentication tag.
- */
-export function canonicalJson(value: unknown): string {
-  if (value === null || typeof value !== 'object') {
-    return JSON.stringify(value);
-  }
-  if (Array.isArray(value)) {
-    return '[' + value.map((item) => canonicalJson(item)).join(',') + ']';
-  }
-  const obj = value as Record<string, unknown>;
-  const keys = Object.keys(obj)
-    .filter((k) => obj[k] !== undefined)
-    .sort();
-  return '{' + keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(',') + '}';
-}
+export { canonicalJson };
 
 export function buildPrimaryWrapAAD(header: Pick<VaultHeader, 'magic' | 'version' | 'vaultId' | 'kdfSalt' | 'kdfParams' | 'requiresKeyfile'>): Buffer {
-  return Buffer.from(
-    canonicalJson({
-      scope: 'PRIMARY_DEK_WRAP',
-      magic: header.magic,
-      version: header.version,
-      vaultId: header.vaultId,
-      kdfSalt: header.kdfSalt,
-      kdfParams: header.kdfParams,
-      requiresKeyfile: header.requiresKeyfile,
-    }),
-    'utf8'
-  );
+  return Buffer.from(primaryWrapAadText(header), 'utf8');
 }
 
 export function buildRecoveryWrapAAD(params: {
@@ -193,13 +167,7 @@ export function buildRecoveryWrapAAD(params: {
 }
 
 export function buildPayloadAAD(header: VaultHeader): Buffer {
-  return Buffer.from(
-    canonicalJson({
-      scope: 'VAULT_PAYLOAD',
-      header,
-    }),
-    'utf8'
-  );
+  return Buffer.from(payloadAadText(header), 'utf8');
 }
 
 /**
@@ -209,18 +177,7 @@ export function buildPayloadAAD(header: VaultHeader): Buffer {
 export function buildSlotAAD(
   header: Pick<VaultHeader, 'magic' | 'version' | 'vaultId' | 'kdfSalt' | 'kdfParams' | 'requiresKeyfile'>
 ): Buffer {
-  return Buffer.from(
-    canonicalJson({
-      scope: 'VAULT_SLOT_V1',
-      magic: header.magic,
-      version: header.version,
-      vaultId: header.vaultId,
-      kdfSalt: header.kdfSalt,
-      kdfParams: header.kdfParams,
-      requiresKeyfile: header.requiresKeyfile,
-    }),
-    'utf8'
-  );
+  return Buffer.from(slotAadText(header), 'utf8');
 }
 
 /**

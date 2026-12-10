@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowsClockwise,
   CheckCircle,
+  CloudArrowUp,
   DownloadSimple,
   FileLock,
   GearSix,
@@ -20,6 +21,7 @@ import { motion } from 'motion/react';
 import { TactileInput, TactileSlider, TactileSwitch } from './TactileUI';
 import { EASE_OUT, Guilloche, SmoothScroll, SpotlightCard } from './fx';
 import { PixelStego, TwinSlots } from './SecurityVisuals';
+import { BackupPanel } from './BackupPanel';
 import { ShamirCore3D, UsbKey3D } from './Visual3D';
 
 interface SecurityCenterProps {
@@ -27,17 +29,19 @@ interface SecurityCenterProps {
   settings: VaultSettings;
   onSummaryUpdated: (summary: VaultHeaderSummary) => void;
   onSettingsUpdated: (settings: VaultSettings) => void;
+  initialTab?: SecTab;
 }
 
-type SecTab = 'shamir' | 'usb' | 'duress' | 'stego' | 'preferences';
+export type SecTab = 'shamir' | 'backup' | 'usb' | 'duress' | 'stego' | 'preferences';
 
 export const SecurityCenter: React.FC<SecurityCenterProps> = ({
   summary,
   settings,
   onSummaryUpdated,
   onSettingsUpdated,
+  initialTab = 'shamir',
 }) => {
-  const [tab, setTab] = useState<SecTab>('shamir');
+  const [tab, setTab] = useState<SecTab>(initialTab);
   const [usbDrives, setUsbDrives] = useState<RemovableDriveInfo[]>([]);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -232,6 +236,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
 
   const tabs = [
     { id: 'shamir', label: 'Tarjetas QR', icon: QrCode, color: '#F2C46D', blurb: 'Reparte tu llave en pedazos para no perderla nunca.' },
+    { id: 'backup', label: 'Copia', icon: CloudArrowUp, color: '#93C5FD', blurb: 'Guarda una copia cifrada fuera de este PC.' },
     { id: 'usb', label: 'Llave USB', icon: Usb, color: '#4FE0B5', blurb: 'Convierte una memoria USB en la segunda llave.' },
     { id: 'duress', label: 'Señuelo', icon: Ghost, color: '#A394FF', blurb: 'Una segunda bóveda creíble para emergencias.' },
     { id: 'stego', label: 'Foto PNG', icon: ImageSquare, color: '#7DD3FC', blurb: 'Esconde tu respaldo a la vista de todos.' },
@@ -485,6 +490,12 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
               </button>
             </div>
           )}
+        </motion.div>
+      )}
+
+      {tab === 'backup' && (
+        <motion.div {...panelMotion} className="no-print">
+          <BackupPanel requiresKeyfile={summary.requiresKeyfile} />
         </motion.div>
       )}
 

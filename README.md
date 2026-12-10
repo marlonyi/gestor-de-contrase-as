@@ -121,6 +121,21 @@ Desde la barra lateral entra a **Escudo y Respaldos**:
 
 ---
 
+## Copia automática y consulta desde el celular
+
+**Copia automática.** En *Escudo y respaldos → Copia* eliges una carpeta (Google Drive, OneDrive o una USB). Cada vez que la bóveda se guarda, allí queda una copia cifrada. La app de escritorio sigue sin conectarse a internet: la sincronización la hace el programa de la nube.
+
+**Página de consulta.** Es un sitio estático de solo lectura que descifra el archivo `.aegis` dentro del navegador. Su política de seguridad (`connect-src 'none'`) le impide enviar datos a ningún servidor.
+
+```bash
+npm run web        # compila y abre la página en este equipo
+npm run build:web  # genera dist-web/ para alojarla en un hosting estático con HTTPS
+```
+
+Protege con verificación en dos pasos la cuenta donde la alojes: quien pueda cambiar el código de la página podría capturar tu contraseña. No la uses en equipos que no controlas.
+
+---
+
 ## Verificación y Auditoría
 
 El núcleo criptográfico es 100% independiente de Electron (`src/core/`) y está cubierto por pruebas automatizadas:
