@@ -61,7 +61,7 @@ export const TrashView: React.FC<{
                 className="tactile-panel rounded-2xl p-4 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <ServiceBrandAvatar title={item.title} url={item.url} category={item.category} />
+                  <ServiceBrandAvatar title={item.title} url={item.url} category={item.category} logo={item.logo} />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold truncate">{item.title}</p>
                     <p className="text-xs text-slate-400 truncate">

@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { ServiceBrandAvatar } from './BrandMark';
+import { LogoPicker } from './LogoPicker';
 import { Guilloche } from './fx';
 import { Modal } from './Modal';
 import type { EntryCategory, VaultEntry } from '../../core/types';
@@ -59,6 +60,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
   const [password, setPassword] = useState(initialEntry?.password ?? '');
   const [totpSecret, setTotpSecret] = useState(initialEntry?.totpSecret ?? '');
   const [url, setUrl] = useState(initialEntry?.url ?? preset?.url ?? '');
+  const [logo, setLogo] = useState(initialEntry?.logo);
   const [notes, setNotes] = useState(initialEntry?.notes ?? '');
   const [cardHolder, setCardHolder] = useState(initialEntry?.cardHolder ?? '');
   const [cardNumber, setCardNumber] = useState(initialEntry?.cardNumber ?? '');
@@ -125,6 +127,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
         password: password || undefined,
         totpSecret: totpSecret.trim() || undefined,
         url: url.trim() || undefined,
+        logo,
         notes: notes.trim() || undefined,
         cardHolder: cardHolder.trim() || undefined,
         cardNumber: cardNumber.trim() || undefined,
@@ -193,7 +196,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
           <TactileInput
             label="¿De qué sitio o servicio es? *"
-            icon={<ServiceBrandAvatar title={title} url={url} category={category} />}
+            icon={<ServiceBrandAvatar title={title} url={url} category={category} logo={logo} />}
             type="text"
             required
             autoFocus
@@ -201,6 +204,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej. Gmail, GitHub, Netflix, Bancolombia..."
           />
+
+          <LogoPicker logo={logo} onChange={setLogo} />
 
           {category === 'login' && (
             <>

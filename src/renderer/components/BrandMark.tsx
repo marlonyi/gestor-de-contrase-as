@@ -50,6 +50,7 @@ import {
   siZoom,
   type SimpleIcon,
 } from 'simple-icons';
+import * as simpleIcons from 'simple-icons';
 import type { EntryCategory } from '../../core/types';
 
 /**
@@ -92,6 +93,8 @@ export const AegisEmblem: React.FC<{ className?: string }> = ({ className = 'w-6
 
 interface BrandMatcher {
   keywords: string[];
+  /** Para nombres cortos que como texto suelto darían falsos positivos. */
+  pattern?: RegExp;
   icon: SimpleIcon;
   lightAccent?: string; // Override very dark brand colors for dark UI legibility
 }
@@ -132,7 +135,13 @@ const BRAND_CATALOG: BrandMatcher[] = [
   { keywords: ['claude', 'anthropic'], icon: siAnthropic, lightAccent: '#E3DFD4' },
   { keywords: ['cloudflare'], icon: siCloudflare },
   { keywords: ['docker'], icon: siDocker },
-  { keywords: ['nubank'], icon: siNubank, lightAccent: '#B66DFF' },
+  {
+    keywords: ['nubank'],
+    // "Banco Nu", "Nu Bank", "Nu", "Cuenta Nu", "Tarjeta Nu" o nu.com.co
+    pattern: /\b(banco nu|nu bank|nu colombia|cuenta nu|tarjeta nu|nu\.com)\b|^nu\s*($|https?:)/,
+    icon: siNubank,
+    lightAccent: '#B66DFF',
+  },
   { keywords: ['snapchat'], icon: siSnapchat },
   { keywords: ['trello'], icon: siTrello, lightAccent: '#5B9BFF' },
   { keywords: ['vercel'], icon: siVercel, lightAccent: '#E3DFD4' },
@@ -146,14 +155,70 @@ export function brandAccent(title: string, url?: string): string | null {
   return matched ? matched.lightAccent ?? `#${matched.icon.hex}` : null;
 }
 
-export function matchBrandIcon(title: string, url?: string): BrandMatcher | null {
-  const haystack = `${title} ${url ?? ''}`.toLowerCase();
-  for (const item of BRAND_CATALOG) {
-    if (item.keywords.some((kw) => haystack.includes(kw))) {
-      return item;
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/\+/g, 'plus')
+    .replace(/[^a-z0-9]/g, '');
+
+// Todos los logos de la librería, buscables por nombre
+const LIBRARY = new Map<string, SimpleIcon>();
+for (const icon of Object.values(simpleIcons) as SimpleIcon[]) {
+  LIBRARY.set(normalize(icon.title), icon);
+  LIBRARY.set(icon.slug, icon);
+}
+
+// Palabras que acompañan al nombre del servicio y no lo identifican
+const FILLER = /\b(mi|mis|de|del|la|el|cuenta|tarjeta|banco|bank|correo|app|personal|trabajo|oficina|credito|crédito|debito|débito)\b/gi;
+// Nombres comunes que coinciden con una marca poco probable
+const TOO_GENERIC = new Set(['personal', 'trabajo', 'casa', 'correo', 'email', 'mail', 'wifi', 'banco', 'bank', 'nota', 'test']);
+
+/** Los colores muy oscuros se aclaran para que se vean sobre el fondo. */
+function readableColor(hex: string): string | undefined {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 70 ? '#E3DFD4' : undefined;
+}
+
+/** Busca un nombre exacto: así "Banco Nuevo" no se confunde con otra marca. */
+function findInLibrary(name: string): BrandMatcher | null {
+  const key = normalize(name);
+  if (key.length < 3 || TOO_GENERIC.has(key)) return null;
+  const icon = LIBRARY.get(key);
+  if (!icon) return null;
+  return (
+    BRAND_CATALOG.find((item) => item.icon.slug === icon.slug) ?? {
+      keywords: [],
+      icon,
+      lightAccent: readableColor(icon.hex),
     }
-  }
-  return null;
+  );
+}
+
+/** "https://www.revolut.com/login" -> "revolut" */
+function domainName(url: string): string {
+  const host = url.trim().replace(/^[a-z]+:\/\//i, '').split(/[/?#:]/)[0];
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length < 2) return '';
+  const secondLevel = ['com', 'co', 'net', 'org', 'gov', 'edu'].includes(parts[parts.length - 2]);
+  return parts[parts.length - (secondLevel && parts.length > 2 ? 3 : 2)];
+}
+
+export function matchBrandIcon(title: string, url?: string): BrandMatcher | null {
+  // 1. El título es exactamente una marca
+  const exact = findInLibrary(title);
+  if (exact) return exact;
+
+  // 2. Marcas frecuentes, aunque el título traiga más palabras
+  const haystack = `${title.trim()} ${url ?? ''}`.toLowerCase();
+  const common = BRAND_CATALOG.find(
+    (item) => item.keywords.some((kw) => haystack.includes(kw)) || item.pattern?.test(haystack)
+  );
+  if (common) return common;
+
+  // 3. El título sin palabras de relleno, o el dominio del sitio web
+  return findInLibrary(title.replace(FILLER, ' ')) ?? (url ? findInLibrary(domainName(url)) : null);
 }
 
 interface ServiceBrandAvatarProps {
@@ -161,6 +226,8 @@ interface ServiceBrandAvatarProps {
   url?: string;
   category: EntryCategory;
   size?: 'sm' | 'lg';
+  /** Si existe, reemplaza al logo automático. */
+  logo?: string;
 }
 
 export const ServiceBrandAvatar: React.FC<ServiceBrandAvatarProps> = ({
@@ -168,10 +235,20 @@ export const ServiceBrandAvatar: React.FC<ServiceBrandAvatarProps> = ({
   url,
   category,
   size = 'sm',
+  logo,
 }) => {
   const matched = matchBrandIcon(title, url);
   const boxClass = size === 'lg' ? 'w-14 h-14 rounded-2xl' : 'w-10 h-10 rounded-xl';
   const iconSize = size === 'lg' ? 26 : 19;
+
+  // Solo imágenes embebidas: nunca se carga nada desde una dirección externa
+  if (logo?.startsWith('data:image/')) {
+    return (
+      <div className={`${boxClass} shrink-0 overflow-hidden border border-white/15 bg-white p-1`}>
+        <img src={logo} alt="" className="w-full h-full object-contain" />
+      </div>
+    );
+  }
 
   if (matched) {
     const color = matched.lightAccent ?? `#${matched.icon.hex}`;

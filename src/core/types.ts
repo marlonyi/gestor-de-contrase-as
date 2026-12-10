@@ -67,6 +67,8 @@ export interface VaultEntry {
   password?: string;
   totpSecret?: string;
   url?: string;
+  /** Logo subido por la persona, como imagen embebida (data URL). */
+  logo?: string;
   notes?: string;
   cardHolder?: string;
   cardNumber?: string;

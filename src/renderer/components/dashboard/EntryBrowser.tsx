@@ -142,7 +142,7 @@ export const EntryBrowser: React.FC<EntryBrowserProps> = ({
                       />
                     )}
                     <span className="relative">
-                      <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} />
+                      <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} />
                     </span>
                     <span className="relative min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
@@ -251,7 +251,7 @@ const EntryDetail: React.FC<DetailProps> = ({
             className="relative inline-block rounded-2xl"
             style={{ boxShadow: `0 14px 40px -10px ${accent}` }}
           >
-            <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} size="lg" />
+            <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} size="lg" />
           </motion.div>
           <div className="relative mt-4 flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">

@@ -289,7 +289,7 @@ const Browser: React.FC<{ vaultName: string; entries: VaultEntry[]; onLock: () =
               }}
               className="w-full tactile-panel rounded-2xl p-3 flex items-center gap-3 text-left active:scale-[0.99]"
             >
-              <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} />
+              <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} />
               <span className="min-w-0">
                 <span className="block font-semibold text-ivory-100 truncate">{entry.title}</span>
                 <span className="block text-sm text-slate-400 truncate">
@@ -322,7 +322,7 @@ const Detail: React.FC<{ entry: VaultEntry; onBack: () => void }> = ({ entry, on
     </button>
 
     <header className="flex items-center gap-3 pb-2">
-      <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} />
+      <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} />
       <h1 className="font-display text-2xl font-extrabold break-words min-w-0">{entry.title}</h1>
     </header>
 
