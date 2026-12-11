@@ -2,9 +2,15 @@ import React, { useState } from 'react';
 import { ArrowsClockwise, Copy, Eye, EyeSlash } from '@phosphor-icons/react';
 import { siMastercard, siVisa } from 'simple-icons';
 import { Guilloche } from './fx';
+import { CARD_MATERIAL, CARD_TYPE_LABEL } from './CardType';
+import { cardPaint } from './cardColor';
+import type { CardType } from '../../core/types';
 
 interface Card3DProps {
   title: string;
+  cardType?: CardType;
+  /** Color real de la tarjeta. */
+  color?: string;
   cardHolder?: string;
   cardNumber?: string;
   cardExpiry?: string;
@@ -34,6 +40,8 @@ function detectNetwork(title: string, number?: string): 'visa' | 'mastercard' | 
 
 export const Card3D: React.FC<Card3DProps> = ({
   title,
+  cardType,
+  color,
   cardHolder,
   cardNumber,
   cardExpiry,
@@ -47,6 +55,10 @@ export const Card3D: React.FC<Card3DProps> = ({
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
 
   const network = detectNetwork(title, cardNumber);
+  const material = cardType ? CARD_MATERIAL[cardType] : null;
+  const paint = color ? cardPaint(color) : null;
+  /** Texto legible sobre el color de la tarjeta. */
+  const ink = paint ? { color: paint.ink } : undefined;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -87,13 +99,13 @@ export const Card3D: React.FC<Card3DProps> = ({
             style={{
               backfaceVisibility: 'hidden',
               background:
-                'linear-gradient(135deg, #262a4a 0%, #0d0f1c 52%, #231d3d 100%)',
+                paint?.face ?? material?.face ?? 'linear-gradient(135deg, #262a4a 0%, #0d0f1c 52%, #231d3d 100%)',
             }}
           >
-            <Guilloche className="absolute -right-20 -top-16 w-[320px] h-[320px]" color="#A394FF" opacity={0.22} />
+            <Guilloche className="absolute -right-20 -top-16 w-[320px] h-[320px]" color={paint?.ink ?? material?.ink ?? '#A394FF'} opacity={paint ? 0.14 : 0.22} />
             {/* Lámina holográfica que gira con el cursor */}
             <div
-              className="pointer-events-none absolute inset-0 mix-blend-color-dodge opacity-30"
+              className={`pointer-events-none absolute inset-0 mix-blend-color-dodge ${paint || material ? 'opacity-10' : 'opacity-30'}`}
               style={{
                 background: `conic-gradient(from ${tilt.gx * 3.6}deg at ${tilt.gx}% ${tilt.gy}%, transparent, #4fe0b5 70deg, #a394ff 130deg, #ff7084 190deg, #f2c46d 250deg, transparent 320deg)`,
               }}
@@ -115,18 +127,28 @@ export const Card3D: React.FC<Card3DProps> = ({
                   <div className="absolute inset-y-0 left-1/3 w-px bg-vault-950/40" />
                   <div className="absolute inset-y-0 right-1/3 w-px bg-vault-950/40" />
                 </div>
-                <span className="etched-label text-brass-300/80 truncate max-w-[160px]">
-                  {title}
-                </span>
+                <div className="min-w-0">
+                  <span className="etched-label text-brass-300/80 block truncate max-w-[160px]" style={ink}>
+                    {title}
+                  </span>
+                  {cardType && (
+                    <span
+                      className="block font-display text-sm font-extrabold uppercase tracking-[0.2em] bg-clip-text text-transparent"
+                      style={{ backgroundImage: paint ? `linear-gradient(${paint.ink}, ${paint.ink})` : CARD_MATERIAL[cardType].metal }}
+                    >
+                      {CARD_TYPE_LABEL[cardType]}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {network === 'visa' && (
-                <svg viewBox="0 0 24 24" width={38} height={24} fill="#E2DDD3">
+                <svg viewBox="0 0 24 24" width={38} height={24} fill={paint?.ink ?? '#E2DDD3'}>
                   <path d={siVisa.path} />
                 </svg>
               )}
               {network === 'mastercard' && (
-                <svg viewBox="0 0 24 24" width={36} height={24} fill="#E3BA66">
+                <svg viewBox="0 0 24 24" width={36} height={24} fill={paint?.ink ?? '#E3BA66'}>
                   <path d={siMastercard.path} />
                 </svg>
               )}
@@ -135,9 +157,10 @@ export const Card3D: React.FC<Card3DProps> = ({
             {/* Card Number */}
             <div className="relative z-10 my-2">
               <p
-                className={`font-mono text-lg tracking-[0.18em] text-ivory-100 drop-shadow ${
+                className={`font-mono text-base min-[380px]:text-lg tracking-[0.18em] text-ivory-100 drop-shadow ${
                   blur ? 'blur-md' : ''
                 }`}
+                style={ink}
               >
                 {formatCardNumber(cardNumber, revealed)}
               </p>
@@ -146,14 +169,14 @@ export const Card3D: React.FC<Card3DProps> = ({
             {/* Bottom row: Holder + Expiry */}
             <div className="relative z-10 flex items-end justify-between">
               <div className="min-w-0 pr-3">
-                <span className="etched-label text-[9px] block">Titular</span>
-                <span className="text-xs font-display font-semibold tracking-wider text-ivory-100 uppercase truncate block">
+                <span className="etched-label text-[9px] block" style={ink}>Titular</span>
+                <span className="text-xs font-display font-semibold tracking-wider text-ivory-100 uppercase truncate block" style={ink}>
                   {cardHolder || 'TITULAR'}
                 </span>
               </div>
               <div className="text-right shrink-0">
-                <span className="etched-label text-[9px] block">Vence</span>
-                <span className="text-xs font-mono font-semibold text-brass-300">
+                <span className="etched-label text-[9px] block" style={ink}>Vence</span>
+                <span className="text-xs font-mono font-semibold text-brass-300" style={ink}>
                   {cardExpiry || '••/••'}
                 </span>
               </div>
@@ -198,7 +221,7 @@ export const Card3D: React.FC<Card3DProps> = ({
       </div>
 
       {/* Quick tactile card action bar */}
-      <div className="flex items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}

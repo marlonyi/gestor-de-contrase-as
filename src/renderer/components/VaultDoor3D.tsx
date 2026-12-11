@@ -8,6 +8,8 @@ interface VaultDoor3DProps {
   usbConnected: boolean;
   isUnlocking: boolean;
   isOpening?: boolean;
+  /** 'portrait' encuadra la puerta arriba, para pantallas de celular. */
+  layout?: 'side' | 'portrait';
 }
 
 export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
@@ -15,6 +17,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
   usbConnected,
   isUnlocking,
   isOpening = false,
+  layout = 'side',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef({ passwordLength, usbConnected, isUnlocking, isOpening });
@@ -34,14 +37,26 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
     const height = container.clientHeight || window.innerHeight;
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
 
-    // Offset camera right so the vault sits cleanly on the left side while locked (zero canvas resizing!)
-    const IDLE_CAM_Z = 12.6;
-    const IDLE_CAM_Y = -0.05; // deja aire al dial de combinación
-    const halfHeight = Math.tan(THREE.MathUtils.degToRad(18)) * IDLE_CAM_Z;
-    // Centra la puerta en la columna izquierda (el panel ocupa ~46% de la derecha)
-    let idleCamX = 0.46 * halfHeight * (width / height);
-    camera.position.set(idleCamX, IDLE_CAM_Y, IDLE_CAM_Z);
-    camera.lookAt(idleCamX, IDLE_CAM_Y, 0);
+    // En escritorio la puerta va a la izquierda del panel; en el celular, arriba del formulario
+    const portrait = layout === 'portrait';
+    const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(18));
+    let idleCamX = 0;
+    let idleCamY = 0;
+    let idleCamZ = 12.6;
+    let halfHeight = 0;
+    const frameCamera = (w: number, h: number) => {
+      const aspect = w / h;
+      // En vertical la cámara se aleja hasta que la puerta quepa a lo ancho
+      idleCamZ = portrait ? THREE.MathUtils.clamp(3.15 / (TAN_HALF_FOV * aspect), 17, 30) : 12.6;
+      halfHeight = TAN_HALF_FOV * idleCamZ;
+      // Escritorio: el panel ocupa ~46% de la derecha. Celular: puerta centrada al 30% de alto
+      idleCamX = portrait ? 0 : 0.46 * halfHeight * aspect;
+      idleCamY = portrait ? -0.4 * halfHeight : -0.05;
+      (scene.fog as THREE.FogExp2).density = (0.065 * 12.6) / idleCamZ;
+    };
+    frameCamera(width, height);
+    camera.position.set(idleCamX, idleCamY, idleCamZ);
+    camera.lookAt(idleCamX, idleCamY, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -336,7 +351,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
     let currentBoltRadius = 2.15;
     let openElapsed = 0;
     let animId = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const easeInOutCubic = (x: number) =>
       x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -344,8 +359,9 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+      timer.update();
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const t = timer.getElapsed();
       const {
         passwordLength: pLen,
         usbConnected: usb,
@@ -358,9 +374,13 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
       dial.rotation.z += (dialTarget - dial.rotation.z) * 0.12;
       dial.visible = marker.visible = !opening;
 
-      // La linterna sigue al cursor sobre la pared
+      // La linterna sigue al cursor sobre la pared; sin cursor (celular) se pasea sola
+      if (portrait) {
+        pointerX = Math.sin(t * 0.7) * 0.7;
+        pointerY = -0.45 + Math.cos(t * 0.45) * 0.2;
+      }
       const lightX = idleCamX + pointerX * halfHeight * camera.aspect;
-      const lightY = IDLE_CAM_Y - pointerY * halfHeight;
+      const lightY = idleCamY - pointerY * halfHeight;
       flashlight.position.x += (lightX - flashlight.position.x) * 0.08;
       flashlight.position.y += (lightY - flashlight.position.y) * 0.08;
       flashlight.intensity = opening ? 0 : 14;
@@ -371,7 +391,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         // 1) Pan camera smoothly from left-framed to dead-center (0.0s -> 0.55s)
         const centerT = easeInOutCubic(Math.min(openElapsed / 0.55, 1));
         const camX = idleCamX * (1 - centerT);
-        const camY = IDLE_CAM_Y * (1 - centerT);
+        const camY = idleCamY * (1 - centerT);
 
         // 2) Wheel spins decisively & 8 bolts retract completely (0.0s -> 0.50s)
         const spinT = Math.min(openElapsed / 0.5, 1);
@@ -398,7 +418,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         // 5) Camera flies forward THROUGH the open doorway into the 3D tunnel (0.95s -> 1.75s)
         const dollyRaw = Math.max(0, Math.min((openElapsed - 0.92) / 0.82, 1));
         const dollyEased = easeInOutCubic(dollyRaw);
-        const camZ = IDLE_CAM_Z - dollyEased * (IDLE_CAM_Z + 3); // termina dentro del túnel
+        const camZ = idleCamZ - dollyEased * (idleCamZ + 3); // termina dentro del túnel
 
         camera.position.set(camX, camY, camZ);
         camera.lookAt(camX * 0.6, camY, camZ - 6.0);
@@ -416,8 +436,8 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         tunnelLightNear.intensity = 0;
         tunnelLightFar.intensity = 0;
 
-        camera.position.set(idleCamX, IDLE_CAM_Y, IDLE_CAM_Z);
-        camera.lookAt(idleCamX, IDLE_CAM_Y, 0);
+        camera.position.set(idleCamX, idleCamY, idleCamZ);
+        camera.lookAt(idleCamX, idleCamY, 0);
 
         const targetAngle = unlocking
           ? currentWheelAngle - 0.14
@@ -457,7 +477,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / h;
-      idleCamX = 0.46 * halfHeight * (w / h);
+      frameCamera(w, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -474,7 +494,7 @@ export const VaultDoor3D: React.FC<VaultDoor3DProps> = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [layout]);
 
   return (
     <div

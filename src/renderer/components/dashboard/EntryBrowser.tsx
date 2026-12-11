@@ -22,6 +22,8 @@ import {
 } from '@phosphor-icons/react';
 import { ServiceBrandAvatar, brandAccent } from '../BrandMark';
 import { Card3D } from '../Card3D';
+import { cardColor } from '../cardColor';
+import { CARD_TYPE_LABEL, CardTypeTag, lastDigits } from '../CardType';
 import { Guilloche, SmoothScroll, rise, stagger } from '../fx';
 import type { TotpCodeResult } from '../../../core/totp';
 import type { EntryCategory, VaultEntry } from '../../../core/types';
@@ -149,8 +151,12 @@ export const EntryBrowser: React.FC<EntryBrowserProps> = ({
                         <span className="text-sm font-semibold truncate">{entry.title}</span>
                         {entry.favorite && <Star size={12} weight="fill" className="text-brass-400 shrink-0" />}
                       </span>
-                      <span className="block text-xs text-slate-400 truncate">
-                        {entry.username || entry.email || entry.cardHolder || CATEGORY_NAME[entry.category]}
+                      <span className="flex items-center gap-2 text-xs text-slate-400">
+                        {entry.category === 'card' && <CardTypeTag type={entry.cardType} color={cardColor(entry.title, entry.url, entry.cardColor)} />}
+                        <span className="truncate">
+                          {(entry.category === 'card' && lastDigits(entry.cardNumber)) ||
+                            entry.username || entry.email || entry.cardHolder || CATEGORY_NAME[entry.category]}
+                        </span>
                       </span>
                     </span>
                   </motion.button>
@@ -257,7 +263,8 @@ const EntryDetail: React.FC<DetailProps> = ({
             <div className="min-w-0">
               <h2 className="font-display text-3xl font-extrabold break-words">{entry.title}</h2>
               <p className="text-xs text-slate-400 mt-1">
-                {CATEGORY_NAME[entry.category]} · Guardado el {new Date(entry.updatedAt).toLocaleString()}
+                {CATEGORY_NAME[entry.category]}
+                {entry.category === 'card' && entry.cardType && ` de ${CARD_TYPE_LABEL[entry.cardType].toLowerCase()}`} · Guardado el {new Date(entry.updatedAt).toLocaleString()}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -302,6 +309,8 @@ const EntryDetail: React.FC<DetailProps> = ({
             <motion.div variants={rise} className="pb-3">
               <Card3D
                 title={entry.title}
+                cardType={entry.cardType}
+                color={cardColor(entry.title, entry.url, entry.cardColor)}
                 cardHolder={entry.cardHolder}
                 cardNumber={entry.cardNumber}
                 cardExpiry={entry.cardExpiry}

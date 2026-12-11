@@ -59,6 +59,8 @@ export interface VaultFile {
 
 export type EntryCategory = 'login' | 'card' | 'note' | 'identity';
 
+export type CardType = 'credit' | 'debit';
+
 export interface VaultEntry {
   id: string;
   category: EntryCategory;
@@ -70,6 +72,9 @@ export interface VaultEntry {
   /** Logo subido por la persona, como imagen embebida (data URL). */
   logo?: string;
   notes?: string;
+  cardType?: CardType;
+  /** Color elegido para la tarjeta (#RRGGBB); si falta, se usa el del banco. */
+  cardColor?: string;
   cardHolder?: string;
   cardNumber?: string;
   cardExpiry?: string;

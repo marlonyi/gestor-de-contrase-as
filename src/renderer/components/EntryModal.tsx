@@ -12,6 +12,8 @@ import {
 import { motion } from 'motion/react';
 import { ServiceBrandAvatar } from './BrandMark';
 import { LogoPicker } from './LogoPicker';
+import { CardTypePicker } from './CardType';
+import { CardColorPicker } from './CardColorPicker';
 import { Guilloche } from './fx';
 import { Modal } from './Modal';
 import type { EntryCategory, VaultEntry } from '../../core/types';
@@ -62,6 +64,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
   const [url, setUrl] = useState(initialEntry?.url ?? preset?.url ?? '');
   const [logo, setLogo] = useState(initialEntry?.logo);
   const [notes, setNotes] = useState(initialEntry?.notes ?? '');
+  const [cardType, setCardType] = useState(initialEntry?.cardType);
+  const [cardColor, setCardColor] = useState(initialEntry?.cardColor);
   const [cardHolder, setCardHolder] = useState(initialEntry?.cardHolder ?? '');
   const [cardNumber, setCardNumber] = useState(initialEntry?.cardNumber ?? '');
   const [cardExpiry, setCardExpiry] = useState(initialEntry?.cardExpiry ?? '');
@@ -129,6 +133,8 @@ export const EntryModal: React.FC<EntryModalProps> = ({
         url: url.trim() || undefined,
         logo,
         notes: notes.trim() || undefined,
+        cardType: category === 'card' ? cardType : undefined,
+        cardColor: category === 'card' ? cardColor : undefined,
         cardHolder: cardHolder.trim() || undefined,
         cardNumber: cardNumber.trim() || undefined,
         cardExpiry: cardExpiry.trim() || undefined,
@@ -335,6 +341,14 @@ export const EntryModal: React.FC<EntryModalProps> = ({
 
           {category === 'card' && (
             <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2 space-y-1.5">
+                <span className="etched-label pl-0.5">Tipo de tarjeta</span>
+                <CardTypePicker value={cardType} onChange={setCardType} />
+              </div>
+              <div className="col-span-2 space-y-2 pb-1">
+                <span className="etched-label pl-0.5">Color de tu tarjeta</span>
+                <CardColorPicker title={title} url={url} value={cardColor} onChange={setCardColor} />
+              </div>
               <TactileInput
                 className="col-span-2"
                 label="Titular"

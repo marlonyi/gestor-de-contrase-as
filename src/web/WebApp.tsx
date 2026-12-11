@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,14 +11,40 @@ import {
   LockKey,
   MagnifyingGlass,
   Password,
+  Star,
   Vault,
   Warning,
 } from '@phosphor-icons/react';
 import type { VaultEntry, VaultFile, VaultPayload } from '../core/types';
-import { AegisEmblem, ServiceBrandAvatar } from '../renderer/components/BrandMark';
+import { AegisEmblem, ServiceBrandAvatar, brandAccent } from '../renderer/components/BrandMark';
+import { Card3D } from '../renderer/components/Card3D';
+import { Guilloche } from '../renderer/components/fx';
 import { TactileInput } from '../renderer/components/TactileUI';
+import { CARD_TYPE_LABEL, CardTypeTag, lastDigits } from '../renderer/components/CardType';
+import { cardColor } from '../renderer/components/cardColor';
 import { parseVaultFile } from './openVault';
 import { totpCode } from './totp';
+import { CategoryBar, matchesFilter, type Filter } from './CategoryBar';
+
+// La escena 3D se carga aparte para que el formulario aparezca de inmediato
+const VaultDoor3D = lazy(() =>
+  import('../renderer/components/VaultDoor3D').then((m) => ({ default: m.VaultDoor3D }))
+);
+
+/** Si el teléfono no puede dibujar 3D, el formulario sigue funcionando sin la escena. */
+class Optional3D extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {}
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const DIAL_SEGMENTS = 16;
+const OPENING_MS = 1720;
 
 const IDLE_LOCK_MS = 3 * 60 * 1000;
 const HIDDEN_LOCK_MS = 60 * 1000;
@@ -127,6 +153,10 @@ const Unlock: React.FC<{
   const [keyfile, setKeyfile] = useState<{ name: string; bytes: Uint8Array } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const openTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(openTimer.current), []);
+  const lit = Math.min(password.length, DIAL_SEGMENTS);
 
   const loadVault = async (file: File) => {
     setError(null);
@@ -145,20 +175,64 @@ const Unlock: React.FC<{
     try {
       const payload = await decryptInWorker(vault, password, keyfile?.bytes ?? null);
       setPassword('');
-      onOpened(payload.entries.filter((entry) => !entry.deletedAt));
+      const open = () => onOpened(payload.entries.filter((entry) => !entry.deletedAt));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return open();
+      // Primero se abre la puerta y luego aparece el contenido
+      (document.activeElement as HTMLElement | null)?.blur();
+      window.scrollTo(0, 0);
+      setOpening(true);
+      openTimer.current = setTimeout(open, OPENING_MS);
     } catch (err) {
       setError((err as Error).message);
-    } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="space-y-6 pt-6">
+    <>
+      <Optional3D>
+        <Suspense fallback={null}>
+          <VaultDoor3D
+            layout="portrait"
+            passwordLength={password.length}
+            usbConnected={Boolean(keyfile)}
+            isUnlocking={busy && !opening}
+            isOpening={opening}
+          />
+        </Suspense>
+      </Optional3D>
+      {/* Oscurece la parte baja para que el formulario se lea sobre la pared */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-vault-950 via-vault-950/85 to-transparent" />
+      <div
+        className={`pointer-events-none fixed inset-0 z-30 bg-vault-950 transition-opacity duration-500 ${
+          opening ? 'opacity-100 delay-[1200ms]' : 'opacity-0'
+        }`}
+      />
+
+    <div
+      className={`relative z-10 flex min-h-[calc(100dvh-3.5rem)] flex-col gap-4 transition-opacity duration-500 ${
+        opening ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
+    >
       <header className="flex items-center gap-3">
-        <AegisEmblem className="w-12 h-12" />
-        <h1 className="font-display text-3xl font-extrabold">AegisVault</h1>
+        <AegisEmblem className="w-10 h-10" />
+        <h1 className="font-display text-2xl font-extrabold">AegisVault</h1>
       </header>
+
+      {/* Hueco por donde se ve la puerta */}
+      <div className="flex-1 min-h-[36dvh]" />
+
+      {/* Combinación: se ilumina con cada letra */}
+      <div className="flex h-3.5 items-center gap-1" aria-hidden="true">
+        {Array.from({ length: DIAL_SEGMENTS }, (_, i) => (
+          <span
+            key={i}
+            className={`h-full flex-1 rounded-sm transition-all duration-200 ${
+              i >= lit ? 'scale-y-[0.4] bg-vault-700' : lit >= 8 ? 'bg-brass-400' : 'bg-cobalt-400'
+            }`}
+          />
+        ))}
+      </div>
 
       <FileButton
         icon={<Vault size={24} weight="duotone" />}
@@ -225,6 +299,7 @@ const Unlock: React.FC<{
         </p>
       )}
     </div>
+    </>
   );
 };
 
@@ -234,11 +309,13 @@ const Browser: React.FC<{ vaultName: string; entries: VaultEntry[]; onLock: () =
   onLock,
 }) => {
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<VaultEntry | null>(null);
   const listScroll = useRef(0);
 
   const query = search.trim().toLowerCase();
   const visible = entries
+    .filter((e) => matchesFilter(e, filter))
     .filter((e) =>
       [e.title, e.username, e.url, ...(e.tags ?? [])].some((v) => v?.toLowerCase().includes(query))
     )
@@ -253,9 +330,20 @@ const Browser: React.FC<{ vaultName: string; entries: VaultEntry[]; onLock: () =
   }
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-extrabold truncate">{vaultName}</h1>
+    <div className="space-y-4 pb-24">
+      <header className="flex items-center gap-2">
+        <h1 className="font-display text-2xl font-extrabold truncate mr-auto">{vaultName}</h1>
+        <button
+          type="button"
+          aria-label="Ver solo favoritas"
+          aria-pressed={filter === 'favorite'}
+          onClick={() => setFilter(filter === 'favorite' ? 'all' : 'favorite')}
+          className={`btn-titanium w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+            filter === 'favorite' ? '!text-brass-300 !border-brass-400/60' : ''
+          }`}
+        >
+          <Star size={20} weight={filter === 'favorite' ? 'fill' : 'duotone'} />
+        </button>
         <button
           type="button"
           onClick={onLock}
@@ -292,8 +380,12 @@ const Browser: React.FC<{ vaultName: string; entries: VaultEntry[]; onLock: () =
               <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} />
               <span className="min-w-0">
                 <span className="block font-semibold text-ivory-100 truncate">{entry.title}</span>
-                <span className="block text-sm text-slate-400 truncate">
-                  {entry.username || entry.cardHolder || entry.fullName || ''}
+                <span className="flex items-center gap-2 text-sm text-slate-400">
+                  {entry.category === 'card' && <CardTypeTag type={entry.cardType} color={cardColor(entry.title, entry.url, entry.cardColor)} />}
+                  <span className="truncate">
+                    {(entry.category === 'card' && lastDigits(entry.cardNumber)) ||
+                      entry.username || entry.cardHolder || entry.fullName || ''}
+                  </span>
                 </span>
               </span>
             </button>
@@ -303,14 +395,65 @@ const Browser: React.FC<{ vaultName: string; entries: VaultEntry[]; onLock: () =
 
       {visible.length === 0 && (
         <p className="text-center text-sm text-slate-400 py-8">
-          {entries.length === 0 ? 'Esta caja fuerte está vacía.' : 'Nada coincide con tu búsqueda.'}
+          {entries.length === 0
+            ? 'Esta caja fuerte está vacía.'
+            : query
+              ? 'Nada coincide con tu búsqueda.'
+              : filter === 'favorite'
+                ? 'Aún no tienes favoritas. Márcalas con la estrella en el computador.'
+                : 'No tienes nada guardado en esta categoría.'}
         </p>
       )}
+
+      <CategoryBar
+        entries={entries}
+        value={filter}
+        onChange={(next) => {
+          setFilter(next);
+          window.scrollTo(0, 0);
+        }}
+      />
     </div>
   );
 };
 
-const Detail: React.FC<{ entry: VaultEntry; onBack: () => void }> = ({ entry, onBack }) => (
+const CATEGORY_NAME: Record<VaultEntry['category'], string> = {
+  login: 'Cuenta',
+  card: 'Tarjeta',
+  note: 'Nota privada',
+  identity: 'Documento',
+};
+
+/** La misma tarjeta 3D del computador, con su color. Tocarla la voltea. */
+const CardFace: React.FC<{ entry: VaultEntry }> = ({ entry }) => {
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  return (
+    <div className="py-2">
+      <Card3D
+        title={entry.title}
+        cardType={entry.cardType}
+        color={cardColor(entry.title, entry.url, entry.cardColor)}
+        cardHolder={entry.cardHolder}
+        cardNumber={entry.cardNumber}
+        cardExpiry={entry.cardExpiry}
+        cardCvv={entry.cardCvv}
+        blur={false}
+        copiedField={copiedField}
+        onCopy={(label, value) => {
+          if (!value) return;
+          navigator.clipboard.writeText(value).then(() => {
+            setCopiedField(label);
+            setTimeout(() => setCopiedField(null), 1800);
+          }, () => setCopiedField(null));
+        }}
+      />
+    </div>
+  );
+};
+
+const Detail: React.FC<{ entry: VaultEntry; onBack: () => void }> = ({ entry, onBack }) => {
+  const accent = brandAccent(entry.title, entry.url) ?? '#F2C46D';
+  return (
   <div className="space-y-3">
     <button
       type="button"
@@ -321,10 +464,22 @@ const Detail: React.FC<{ entry: VaultEntry; onBack: () => void }> = ({ entry, on
       Volver
     </button>
 
-    <header className="flex items-center gap-3 pb-2">
-      <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} />
-      <h1 className="font-display text-2xl font-extrabold break-words min-w-0">{entry.title}</h1>
+    <header
+      className="relative overflow-hidden rounded-3xl border border-white/[0.08] p-5"
+      style={{ background: `linear-gradient(150deg, ${accent}38, transparent 70%)` }}
+    >
+      <Guilloche color={accent} className="absolute -right-16 -top-20 w-60 h-60" opacity={0.5} />
+      <div className="relative inline-block rounded-2xl" style={{ boxShadow: `0 14px 36px -10px ${accent}` }}>
+        <ServiceBrandAvatar title={entry.title} url={entry.url} category={entry.category} logo={entry.logo} size="lg" />
+      </div>
+      <h1 className="relative mt-3 font-display text-2xl font-extrabold break-words">{entry.title}</h1>
+      <p className="relative mt-0.5 text-xs text-slate-400">
+        {CATEGORY_NAME[entry.category]}
+        {entry.category === 'card' && entry.cardType && ` de ${CARD_TYPE_LABEL[entry.cardType].toLowerCase()}`}
+      </p>
     </header>
+
+    {entry.category === 'card' && <CardFace entry={entry} />}
 
     <Field label="Usuario" value={entry.username} />
     <Field label="Contraseña" value={entry.password} secret />
@@ -340,7 +495,8 @@ const Detail: React.FC<{ entry: VaultEntry; onBack: () => void }> = ({ entry, on
     <Field label="Sitio web" value={entry.url} />
     <Field label="Notas" value={entry.notes} />
   </div>
-);
+  );
+};
 
 const Field: React.FC<{ label: string; value?: string; secret?: boolean; display?: string }> = ({
   label,

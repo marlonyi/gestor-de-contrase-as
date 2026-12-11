@@ -116,11 +116,12 @@ export const ShamirCore3D: React.FC<{ totalShares: number; threshold: number }> 
     }
 
     let animId = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
       const { totalShares: n, threshold: k } = propsRef.current;
 
       core.rotation.y = t * 0.65;
@@ -234,11 +235,12 @@ export const UsbKey3D: React.FC<{ connected: boolean }> = ({ connected }) => {
     usbGroup.add(ring);
 
     let animId = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
       const isConn = connRef.current;
 
       usbGroup.rotation.y = t * 0.75;
@@ -304,11 +306,12 @@ export const HealthGyro3D: React.FC<{ score: number }> = ({ score }) => {
     scene.add(ring1, ring2, ring3);
 
     let animId = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
       const s = scoreRef.current;
 
       const targetColor = s >= 85 ? 0x4fe0b5 : s >= 55 ? 0xf2c46d : 0xff7084;
