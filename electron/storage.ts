@@ -53,10 +53,10 @@ export async function readKeyfileBytes(filePath: string): Promise<Buffer> {
     throw new Error('La ruta seleccionada no corresponde a un archivo válido.');
   }
   if (stat.size === 0) {
-    throw new Error('El archivo Keyfile está vacío.');
+    throw new Error('El archivo llave está vacío.');
   }
   if (stat.size > MAX_KEYFILE_BYTES) {
-    throw new Error('El archivo Keyfile excede el límite máximo de 50 MB.');
+    throw new Error('El archivo llave supera el límite de 50 MB.');
   }
   return fs.readFile(filePath);
 }

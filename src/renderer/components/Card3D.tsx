@@ -199,7 +199,7 @@ export const Card3D: React.FC<Card3DProps> = ({
             <div className="px-6 flex items-center gap-3">
               <div className="flex-1 h-9 rounded bg-ivory-200/15 border border-white/10 flex items-center px-3">
                 <span className="text-[10px] font-mono text-slate-400 italic">
-                  AEGISVAULT SECURE CARD
+                  TARJETA SEGURA AEGISVAULT
                 </span>
               </div>
               <div className="px-3.5 py-2 rounded bg-vault-950 border border-brass-400/40 text-center min-w-[72px]">
@@ -245,7 +245,7 @@ export const Card3D: React.FC<Card3DProps> = ({
             className="btn-titanium px-3 py-1.5 rounded-lg text-xs font-medium text-brass-300 flex items-center gap-1.5"
           >
             <Copy size={14} weight="duotone" />
-            {copiedField === 'cardNumber' ? '¡Copiado!' : 'Copiar Nº'}
+            {copiedField === 'cardNumber' ? '¡Copiado!' : 'Copiar n.º'}
           </button>
         )}
       </div>

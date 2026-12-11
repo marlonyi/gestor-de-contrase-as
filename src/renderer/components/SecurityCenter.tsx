@@ -211,7 +211,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
       if (savedPath) {
         setStatusMsg({
           type: 'ok',
-          text: `Respaldo oculto guardado en: ${savedPath}. Puedes restaurarlo en cualquier PC con "Sacar de foto PNG".`,
+          text: `Respaldo oculto guardado en: ${savedPath}. Puedes restaurarlo en cualquier PC con "Desde foto PNG".`,
         });
       }
     } catch (err) {
@@ -321,7 +321,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="font-display text-lg font-bold text-ivory-100">
-                      Tarjetas QR de Emergencia (Shamir)
+                      Tarjetas QR de emergencia (Shamir)
                     </h3>
                     <p className="text-xs text-slate-400 mt-1">
                       Divide tu clave en <strong>{totalShares} fragmentos</strong>; necesitas{' '}
@@ -522,14 +522,14 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
             <div>
               <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
                 <Key size={20} weight="duotone" className="text-brass-400" />
-                Contraseña Maestra y Llave Física USB
+                Contraseña maestra y llave física USB
               </h3>
               <p className="text-xs text-slate-400 mt-1">
                 Estado actual:{' '}
                 <strong className="text-ivory-100">
                   {summary.requiresKeyfile
-                    ? `Contraseña + Llave USB${summary.keyfileHint ? ` (${summary.keyfileHint})` : ''}`
-                    : 'Solo Contraseña Maestra'}
+                    ? `Contraseña + llave USB${summary.keyfileHint ? ` (${summary.keyfileHint})` : ''}`
+                    : 'Solo contraseña maestra'}
                 </strong>
               </p>
             </div>
@@ -626,7 +626,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           <div>
             <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
               <Ghost size={20} weight="duotone" className="text-brass-400" />
-              Caja Fuerte Señuelo (Negación Plausible)
+              Caja fuerte señuelo (negación plausible)
             </h3>
             <p className="text-xs text-slate-400 mt-1">
               Crea una segunda contraseña que abre cuentas falsas creíbles dentro del mismo archivo
@@ -682,7 +682,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
             disabled={busy}
             className="btn-brass px-5 py-2.5 rounded-lg font-display text-sm font-bold"
           >
-            {busy ? 'Guardando...' : 'Activar Caja Fuerte Señuelo'}
+            {busy ? 'Guardando...' : 'Activar caja fuerte señuelo'}
           </button>
         </motion.form>
       )}
@@ -694,7 +694,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           <div>
             <h3 className="font-display text-lg font-bold text-ivory-100 flex items-center gap-2">
               <ImageSquare size={20} weight="duotone" className="text-brass-400" />
-              Respaldo Invisible en Foto PNG
+              Respaldo invisible en foto PNG
             </h3>
             <p className="text-xs text-slate-400 mt-1">
               Esconde una copia cifrada de tu caja fuerte dentro de los píxeles de una imagen PNG
@@ -739,7 +739,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
             className="btn-brass px-5 py-2.5 rounded-lg font-display text-sm font-bold flex items-center gap-2"
           >
             <ImageSquare size={17} weight="duotone" />
-            {busy ? 'Ocultando respaldo...' : 'Guardar Respaldo en Foto (.png)'}
+            {busy ? 'Ocultando respaldo...' : 'Guardar respaldo en foto (.png)'}
           </button>
         </motion.div>
       )}
@@ -750,7 +750,7 @@ export const SecurityCenter: React.FC<SecurityCenterProps> = ({
           <h3 className="font-display text-lg font-bold text-ivory-100">Preferencias de sesión</h3>
 
           <TactileSlider
-            label="Auto-bloqueo por inactividad"
+            label="Bloqueo automático por inactividad"
             valueLabel={`${autoLockMinutes} min`}
             min={1}
             max={30}

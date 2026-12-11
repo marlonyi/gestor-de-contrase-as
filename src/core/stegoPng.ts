@@ -96,7 +96,7 @@ function decodePng(pngBuffer: Buffer): DecodedPng {
   }
   if (bitDepth !== 8 || (colorType !== 2 && colorType !== 6) || interlace !== 0) {
     throw new Error(
-      'Solo se soportan imágenes PNG de 8 bits RGB o RGBA no entrelazadas. También puedes generar una imagen portadora automática.'
+      'Solo se admiten imágenes PNG de 8 bits RGB o RGBA no entrelazadas. También puedes generar una imagen portadora automática.'
     );
   }
 
@@ -134,7 +134,7 @@ function decodePng(pngBuffer: Buffer): DecodedPng {
           recon = (rawByte + paethPredictor(a, b, c)) & 0xff;
           break;
         default:
-          throw new Error(`Filtro PNG no soportado: ${filterType}`);
+          throw new Error(`Filtro PNG no compatible: ${filterType}`);
       }
       pixels[rowStart + x] = recon;
     }

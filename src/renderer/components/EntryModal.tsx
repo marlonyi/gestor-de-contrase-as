@@ -44,7 +44,7 @@ interface EntryModalProps {
 const CATEGORIES: Array<{ id: EntryCategory; label: string; icon: React.ReactNode }> = [
   { id: 'login', label: 'Cuenta / Web', icon: <Key size={18} weight="duotone" /> },
   { id: 'card', label: 'Tarjeta', icon: <CreditCard size={18} weight="duotone" /> },
-  { id: 'note', label: 'Nota Privada', icon: <NotePencil size={18} weight="duotone" /> },
+  { id: 'note', label: 'Nota privada', icon: <NotePencil size={18} weight="duotone" /> },
   { id: 'identity', label: 'Documento', icon: <IdentificationCard size={18} weight="duotone" /> },
 ];
 
@@ -333,7 +333,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                   type="text"
                   value={totpSecret}
                   onChange={(e) => setTotpSecret(e.target.value)}
-                  placeholder="JBSWY3DP... o otpauth://"
+                  placeholder="JBSWY3DP... u otpauth://"
                 />
               </div>
             </>

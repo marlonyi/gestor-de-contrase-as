@@ -241,10 +241,10 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
               <span className="w-12 h-12 rounded-2xl bg-brass-500/15 text-brass-300 flex items-center justify-center">
                 <Trash size={26} weight="duotone" />
               </span>
-              <h3 className="font-display text-xl font-bold">¿Mover a la Papelera?</h3>
+              <h3 className="font-display text-xl font-bold">¿Mover a la papelera?</h3>
               <p className="text-[13px] text-slate-300">
                 <strong className="text-ivory-100">{confirmTrashEntry.title}</strong> se moverá a la{' '}
-                <strong>Papelera Segura</strong>. Podrás restaurarla cuando quieras.
+                <strong>papelera segura</strong>. Podrás restaurarla cuando quieras.
               </p>
               <div className="flex justify-end gap-2 pt-2">
                 <button
@@ -259,7 +259,7 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
                   onClick={() => handleMoveToTrash(confirmTrashEntry.id)}
                   className="btn-brass px-5 py-2.5 rounded-xl font-display text-xs font-bold"
                 >
-                  Mover a Papelera
+                  Mover a la papelera
                 </button>
               </div>
             </div>
@@ -290,7 +290,7 @@ export const VaultDashboard: React.FC<VaultDashboardProps> = ({
                 <h3 className="font-display text-xl font-bold">Confirmar borrado definitivo</h3>
                 <p className="text-[13px] text-slate-400 mt-1">
                   {purgeTarget.purgeAll
-                    ? 'Se eliminarán permanentemente todos los elementos de la Papelera.'
+                    ? 'Se eliminarán permanentemente todos los elementos de la papelera.'
                     : `Se eliminará permanentemente "${purgeTarget.title}". Esta acción no se puede deshacer.`}
                 </p>
               </div>

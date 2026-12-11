@@ -296,7 +296,7 @@ const EntryDetail: React.FC<DetailProps> = ({
                 onClick={() => onTrash(entry)}
                 className="btn-titanium p-2.5 rounded-xl hover:!text-coral-400 hover:!border-coral-400/40"
                 aria-label="Mover a la papelera"
-                title="Mover a la Papelera"
+                title="Mover a la papelera"
               >
                 <Trash size={17} weight="duotone" />
               </button>

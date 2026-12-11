@@ -23,11 +23,11 @@ const TEMPLATES: Array<{
   preset: EntryPreset;
 }> = [
   { title: 'Correo electrónico', desc: 'Gmail, Outlook, Proton', icon: EnvelopeSimple, color: '#F2C46D', preset: { category: 'login', title: 'Gmail', url: 'https://mail.google.com', tags: ['correo'] } },
-  { title: 'Cuenta bancaria', desc: 'Banca en línea y apps', icon: Bank, color: '#4FE0B5', preset: { category: 'login', title: 'Mi Banco', tags: ['banco'] } },
+  { title: 'Cuenta bancaria', desc: 'Banca en línea y apps', icon: Bank, color: '#4FE0B5', preset: { category: 'login', title: 'Mi banco', tags: ['banco'] } },
   { title: 'Red social o web', desc: 'Instagram, GitHub, Netflix', icon: GlobeHemisphereWest, color: '#7DD3FC', preset: { category: 'login', title: '', tags: ['web'] } },
-  { title: 'Tarjeta débito o crédito', desc: 'Número, vencimiento y CVV', icon: CreditCard, color: '#A394FF', preset: { category: 'card', title: 'Tarjeta Principal', tags: ['finanzas'] } },
-  { title: 'Nota privada', desc: 'Claves Wi-Fi, frases semilla', icon: NotePencil, color: '#FF9F7A', preset: { category: 'note', title: 'Nota Confidencial', tags: ['privado'] } },
-  { title: 'Documento de identidad', desc: 'Pasaporte, cédula, datos', icon: IdentificationCard, color: '#F9A8D4', preset: { category: 'identity', title: 'Mis Datos Personales', tags: ['personal'] } },
+  { title: 'Tarjeta de débito o crédito', desc: 'Número, vencimiento y CVV', icon: CreditCard, color: '#A394FF', preset: { category: 'card', title: 'Tarjeta principal', tags: ['finanzas'] } },
+  { title: 'Nota privada', desc: 'Claves Wi-Fi, frases semilla', icon: NotePencil, color: '#FF9F7A', preset: { category: 'note', title: 'Nota confidencial', tags: ['privado'] } },
+  { title: 'Documento de identidad', desc: 'Pasaporte, cédula, datos', icon: IdentificationCard, color: '#F9A8D4', preset: { category: 'identity', title: 'Mis datos personales', tags: ['personal'] } },
 ];
 
 export const EmptyVault: React.FC<{
@@ -88,7 +88,7 @@ export const EmptyVault: React.FC<{
             onClick={onOpenSecurity}
             className="btn-titanium px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0"
           >
-            Ver Escudo <ArrowRight size={13} weight="bold" />
+            Ver escudo <ArrowRight size={13} weight="bold" />
           </button>
         </motion.div>
       )}

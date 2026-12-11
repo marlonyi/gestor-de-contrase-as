@@ -70,7 +70,7 @@ export const UnlockView: React.FC<UnlockViewProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [keyfilePath, setKeyfilePath] = useState<string | null>(null);
 
-  const [newVaultName, setNewVaultName] = useState('Mi Caja Fuerte');
+  const [newVaultName, setNewVaultName] = useState('Mi caja fuerte');
   const [newVaultPath, setNewVaultPath] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -94,7 +94,7 @@ export const UnlockView: React.FC<UnlockViewProps> = ({
 
   useEffect(() => {
     refreshUsbDrives();
-    window.vaultApi.getDefaultVaultPath('Mi Caja Fuerte').then((p) => {
+    window.vaultApi.getDefaultVaultPath('Mi caja fuerte').then((p) => {
       setNewVaultPath((prev) => prev ?? p);
     });
   }, []);

@@ -30,7 +30,7 @@ export function gfMul(a: number, b: number): number {
 
 export function gfDiv(a: number, b: number): number {
   if (b === 0) {
-    throw new Error('Division by zero in GF(2^8)');
+    throw new Error('División por cero en GF(2^8)');
   }
   if (a === 0) return 0;
   return GF_EXP[GF_LOG[a] + 255 - GF_LOG[b]];
@@ -50,19 +50,19 @@ export function splitSecret(
   threshold: number
 ): RawShare[] {
   if (secret.length === 0) {
-    throw new Error('Secret cannot be empty');
+    throw new Error('El secreto no puede estar vacío');
   }
   if (!Number.isInteger(totalShares) || !Number.isInteger(threshold)) {
-    throw new Error('totalShares and threshold must be integers');
+    throw new Error('El total de fragmentos y el mínimo deben ser números enteros');
   }
   if (threshold < 2) {
-    throw new Error('Threshold must be at least 2');
+    throw new Error('El mínimo debe ser al menos 2');
   }
   if (totalShares < threshold) {
-    throw new Error('totalShares must be greater than or equal to threshold');
+    throw new Error('El total de fragmentos debe ser igual o mayor que el mínimo');
   }
   if (totalShares > 255) {
-    throw new Error('totalShares cannot exceed 255');
+    throw new Error('El total de fragmentos no puede superar 255');
   }
 
   const shares: RawShare[] = Array.from({ length: totalShares }, (_, idx) => ({
@@ -99,24 +99,24 @@ export function splitSecret(
  */
 export function combineShares(shares: RawShare[]): Buffer {
   if (shares.length < 2) {
-    throw new Error('At least 2 shares are required to reconstruct the secret');
+    throw new Error('Se necesitan al menos 2 fragmentos para reconstruir el secreto');
   }
 
   const secretLength = shares[0].data.length;
   if (secretLength === 0) {
-    throw new Error('Share data cannot be empty');
+    throw new Error('Los datos del fragmento no pueden estar vacíos');
   }
 
   const seenIndices = new Set<number>();
   for (const share of shares) {
     if (!Number.isInteger(share.index) || share.index < 1 || share.index > 255) {
-      throw new Error(`Invalid share index: ${share.index}`);
+      throw new Error(`Número de fragmento inválido: ${share.index}`);
     }
     if (seenIndices.has(share.index)) {
-      throw new Error(`Duplicate share index detected: ${share.index}`);
+      throw new Error(`Hay un fragmento repetido: ${share.index}`);
     }
     if (share.data.length !== secretLength) {
-      throw new Error('All shares must have identical byte length');
+      throw new Error('Todos los fragmentos deben tener el mismo tamaño');
     }
     seenIndices.add(share.index);
   }
@@ -188,7 +188,7 @@ export function decodeShareString(rawInput: string): DecodedShamirShare {
     providedBuf.length !== expectedBuf.length ||
     !crypto.timingSafeEqual(providedBuf, expectedBuf)
   ) {
-    throw new Error('El fragmento está corrupto o incompleto (fallo de verificación checksum).');
+    throw new Error('El fragmento está corrupto o incompleto (la suma de verificación no coincide).');
   }
 
   const parsed = JSON.parse(Buffer.from(payloadB64Url, 'base64url').toString('utf8')) as DecodedShamirShare;

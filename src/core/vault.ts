@@ -84,7 +84,7 @@ function unpadPayload(padded: Buffer): VaultPayload {
   }
   const jsonLen = padded.readUInt32BE(0);
   if (jsonLen === 0 || 4 + jsonLen > padded.length) {
-    throw new Error('Longitud de payload inválida en la ranura.');
+    throw new Error('Longitud de contenido inválida en la ranura.');
   }
   const jsonStr = padded.subarray(4, 4 + jsonLen).toString('utf8');
   return JSON.parse(jsonStr) as VaultPayload;
@@ -265,7 +265,7 @@ export function unlockVault(
   validateVaultStructure(vaultFile);
 
   if (vaultFile.header.requiresKeyfile && (!keyfileBytes || keyfileBytes.length === 0)) {
-    throw new Error('Esta bóveda requiere su Llave Física (Keyfile en USB) para desbloquearse.');
+    throw new Error('Esta bóveda requiere su llave física (archivo keyfile en USB) para desbloquearse.');
   }
 
   const salt = Buffer.from(vaultFile.header.kdfSalt, 'base64');
@@ -295,7 +295,7 @@ export function unlockVault(
       }
       throw new Error(
         vaultFile.header.requiresKeyfile
-          ? 'Contraseña maestra o Keyfile USB incorrectos (o archivo alterado).'
+          ? 'Contraseña maestra o llave USB incorrecta (o archivo alterado).'
           : 'Contraseña maestra incorrecta (o archivo alterado).'
       );
     }
@@ -306,7 +306,7 @@ export function unlockVault(
     } catch {
       throw new Error(
         vaultFile.header.requiresKeyfile
-          ? 'Contraseña maestra o Keyfile USB incorrectos (o archivo alterado).'
+          ? 'Contraseña maestra o llave USB incorrecta (o archivo alterado).'
           : 'Contraseña maestra incorrecta (o archivo alterado).'
       );
     }
@@ -360,7 +360,7 @@ export function setupDuressVault(
     throw new Error('La contraseña señuelo debe tener al menos 8 caracteres.');
   }
   if (vaultFile.header.requiresKeyfile && (!keyfileBytes || keyfileBytes.length === 0)) {
-    throw new Error('Adjunta tu Keyfile USB actual para vincular la bóveda señuelo al mismo factor físico.');
+    throw new Error('Adjunta tu llave USB actual para vincular la bóveda señuelo al mismo factor físico.');
   }
 
   const salt = Buffer.from(vaultFile.header.kdfSalt, 'base64');
@@ -484,7 +484,7 @@ export function setupRecoveryShares(
   activeSlotIndex: 0 | 1 = 0
 ): { updatedVaultFile: VaultFile; shares: GeneratedShareOutput[] } {
   if (threshold < 2 || totalShares < threshold || totalShares > 10) {
-    throw new Error('Configuración inválida: el umbral debe ser >= 2 y el total entre umbral y 10.');
+    throw new Error('Configuración inválida: el mínimo debe ser al menos 2 y el total, entre ese mínimo y 10.');
   }
 
   const nextVersion = (vaultFile.header.recovery?.version ?? 0) + 1;
@@ -665,7 +665,7 @@ export function validateVaultStructure(vaultFile: VaultFile): void {
     throw new Error('El archivo no es una bóveda AegisVault válida.');
   }
   if (vaultFile.header.version !== VAULT_FORMAT_VERSION) {
-    throw new Error(`Versión de bóveda no soportada: ${vaultFile.header.version}`);
+    throw new Error(`Versión de bóveda no compatible: ${vaultFile.header.version}`);
   }
 }
 

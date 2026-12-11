@@ -302,7 +302,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('dialog:pick-keyfile', async (_ev, initialDir?: string) => {
     const win = getMainWindow();
     const res = await dialog.showOpenDialog(win ?? undefined!, {
-      title: 'Seleccionar Llave Física (Keyfile en USB o archivo)',
+      title: 'Seleccionar llave física (archivo keyfile en USB)',
       defaultPath: initialDir || undefined,
       properties: ['openFile'],
     });
@@ -313,9 +313,9 @@ export function registerIpcHandlers(): void {
     const win = getMainWindow();
     const defaultDir = initialDir || app.getPath('documents');
     const res = await dialog.showSaveDialog(win ?? undefined!, {
-      title: 'Generar nueva Llave Física (.keyfile) en USB',
+      title: 'Generar nueva llave física (.keyfile) en USB',
       defaultPath: path.join(defaultDir, 'aegis-usb.keyfile'),
-      filters: [{ name: 'Llave Física AegisVault', extensions: ['keyfile'] }],
+      filters: [{ name: 'Llave física AegisVault', extensions: ['keyfile'] }],
     });
     if (res.canceled || !res.filePath) return null;
     const bytes = await createKeyfileAtPath(res.filePath);
@@ -339,7 +339,7 @@ export function registerIpcHandlers(): void {
     const win = getMainWindow();
     const safeName = vaultName.replace(/[^a-zA-Z0-9_-]/g, '_');
     const res = await dialog.showSaveDialog(win ?? undefined!, {
-      title: `Guardar Fragmento #${shareIndex}`,
+      title: `Guardar fragmento n.º ${shareIndex}`,
       defaultPath: path.join(app.getPath('documents'), `${safeName}_fragmento_${shareIndex}.share`),
       filters: [{ name: 'Fragmento Shamir', extensions: ['share'] }],
     });
@@ -793,7 +793,7 @@ export function registerIpcHandlers(): void {
               {
                 id: crypto.randomUUID(),
                 category: 'login',
-                title: 'Correo Personal Secundario',
+                title: 'Correo personal secundario',
                 username: 'usuario.alt@mail.com',
                 password: generatePassword({
                   length: 16,
@@ -811,7 +811,7 @@ export function registerIpcHandlers(): void {
               {
                 id: crypto.randomUUID(),
                 category: 'note',
-                title: 'Notas de Trabajo',
+                title: 'Notas de trabajo',
                 notes: 'Recordar renovar suscripción de streaming y revisar facturas del mes.',
                 tags: ['notas'],
                 favorite: false,

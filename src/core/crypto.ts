@@ -70,7 +70,7 @@ export function deriveKEK(
   params: KdfParams = DEFAULT_KDF_PARAMS
 ): Buffer {
   if (params.algorithm !== 'argon2id') {
-    throw new Error(`Unsupported KDF algorithm: ${params.algorithm}`);
+    throw new Error(`Algoritmo de derivación no compatible: ${params.algorithm}`);
   }
   const derived = argon2id(ikm, salt, {
     m: params.m,
@@ -90,7 +90,7 @@ export function encryptAESGCM(
   aad: Buffer
 ): { iv: Buffer; ciphertext: Buffer; authTag: Buffer } {
   if (key.length !== KEY_LENGTH_BYTES) {
-    throw new Error(`Invalid AES-256 key length: expected ${KEY_LENGTH_BYTES}, got ${key.length}`);
+    throw new Error(`Tamaño de llave AES-256 inválido: se esperaban ${KEY_LENGTH_BYTES}, se recibieron ${key.length}`);
   }
   const iv = crypto.randomBytes(IV_LENGTH_BYTES);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv, {
@@ -113,7 +113,7 @@ export function decryptAESGCM(
   aad: Buffer
 ): Buffer {
   if (key.length !== KEY_LENGTH_BYTES) {
-    throw new Error(`Invalid AES-256 key length: expected ${KEY_LENGTH_BYTES}, got ${key.length}`);
+    throw new Error(`Tamaño de llave AES-256 inválido: se esperaban ${KEY_LENGTH_BYTES}, se recibieron ${key.length}`);
   }
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv, {
     authTagLength: AUTH_TAG_LENGTH_BYTES,

@@ -56,11 +56,11 @@ export function parseTotpInput(rawInput: string): TotpConfig {
   if (trimmed.toLowerCase().startsWith('otpauth://')) {
     const url = new URL(trimmed);
     if (url.host.toLowerCase() !== 'totp') {
-      throw new Error('Solo se soportan URIs otpauth://totp/...');
+      throw new Error('Solo se admiten direcciones otpauth://totp/...');
     }
     const secret = url.searchParams.get('secret');
     if (!secret) {
-      throw new Error('La URI otpauth:// no contiene el parámetro "secret".');
+      throw new Error('La dirección otpauth:// no contiene el parámetro "secret".');
     }
     // Validate base32 immediately
     decodeBase32Bytes(secret);
