@@ -15,10 +15,11 @@
   <b><a href="#-arquitectura">Arquitectura</a></b> ·
   <b><a href="#-tecnologías">Tecnologías</a></b> ·
   <b><a href="#-preguntas-frecuentes">Preguntas</a></b> ·
-  <b><a href="https://marlonyi.github.io/gestor-de-contrase-as/">Página de consulta ↗</a></b>
+  <b><a href="#-en-el-celular">Celular</a></b> ·
+  <b><a href="https://marlonyi.github.io/gestor-de-contrase-as/">App del celular ↗</a></b>
 </p>
 
-**AegisVault** es un gestor de contraseñas de escritorio. Todo lo que guardas vive cifrado en **un solo archivo `.aegis`** que tú controlas: sin cuentas, sin servidores y sin suscripciones. Si quieres, deja una copia automática en tu nube y consúltala desde el celular.
+**AegisVault** es un gestor de contraseñas de escritorio. Todo lo que guardas vive cifrado en **un solo archivo `.aegis`** que tú controlas: sin cuentas, sin servidores y sin suscripciones. Si quieres, deja una copia automática en tu nube y consúltala desde el celular con una app que se instala desde el navegador.
 
 <p align="center">
   <img src="docs/apertura.gif" alt="Al escribir la contraseña maestra, la puerta de la bóveda se abre en 3D" width="85%" />
@@ -30,8 +31,8 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/capturas/boveda.jpg" alt="Lista de cuentas con el detalle y el código 2FA de una de ellas" /><p align="center"><b>Tus cuentas</b><br/><sub>Logos reconocidos sin internet y códigos 2FA en vivo</sub></p></td>
-    <td width="50%"><img src="docs/capturas/tarjeta.jpg" alt="Tarjeta bancaria en 3D con el número oculto" /><p align="center"><b>Tarjetas en 3D</b><br/><sub>Número y CVV ocultos hasta que pidas verlos</sub></p></td>
+    <td width="50%"><img src="docs/capturas/boveda.jpg" alt="Lista de cuentas con el detalle y el código 2FA de una de ellas" /><p align="center"><b>Tus cuentas</b><br/><sub>Logos automáticos sin internet y códigos 2FA en vivo</sub></p></td>
+    <td width="50%"><img src="docs/capturas/tarjeta.jpg" alt="Tarjeta bancaria en 3D con el número oculto" /><p align="center"><b>Tarjetas en 3D</b><br/><sub>Con el color de tu banco; número y CVV ocultos</sub></p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/capturas/salud.jpg" alt="Puntaje de salud de contraseñas con avisos de claves débiles y repetidas" /><p align="center"><b>Salud de claves</b><br/><sub>Detecta contraseñas débiles, repetidas o sin 2FA</sub></p></td>
@@ -40,11 +41,11 @@
 </table>
 
 <p align="center">
-  <img src="docs/capturas/celular-inicio.jpg" alt="Página de consulta en el celular: elegir archivo" width="26%" />
+  <img src="docs/capturas/celular-inicio.jpg" alt="App del celular: la bóveda en 3D pidiendo la contraseña maestra" width="26%" />
   &nbsp;&nbsp;
-  <img src="docs/capturas/celular-lista.jpg" alt="Página de consulta en el celular: lista de cuentas" width="26%" />
+  <img src="docs/capturas/celular-lista.jpg" alt="App del celular: lista de cuentas con el menú de categorías abajo" width="26%" />
   &nbsp;&nbsp;
-  <img src="docs/capturas/celular-detalle.jpg" alt="Página de consulta en el celular: detalle de una cuenta" width="26%" />
+  <img src="docs/capturas/celular-detalle.jpg" alt="App del celular: detalle de una tarjeta de débito" width="26%" />
   <br/>
   <sub>La misma bóveda, consultada desde el celular. <i>Todos los datos de las capturas son ficticios.</i></sub>
 </p>
@@ -58,7 +59,9 @@
 | 🔐 **Bóveda cifrada** | Cuentas, tarjetas, notas privadas y documentos de identidad en un solo archivo. |
 | 📱 **Códigos 2FA** | Genera los códigos de 6 u 8 dígitos (TOTP) sin otra app. |
 | ☁️ **Copia automática** | Cada cambio se copia a OneDrive, Google Drive o una USB. Te avisa si falla. |
-| 🌐 **Consulta desde el celular** | Página de solo lectura que descifra tu archivo en el propio teléfono. |
+| 📲 **App para el celular** | Se instala desde el navegador, funciona sin internet y es de solo lectura. |
+| 💳 **Tarjetas reconocibles** | Distingue débito de crédito y usa los colores de tu banco, o el que elijas. |
+| 🏷 **Logos automáticos** | Reconoce miles de servicios por su nombre o dirección. Si falta uno, súbelo tú. |
 | 🧩 **Tarjetas QR de emergencia** | Reparte tu llave en varias tarjetas. Con unas pocas (por ejemplo 2 de 3) recuperas el acceso. |
 | 🔑 **Llave física USB** | Además de la contraseña, exige un archivo guardado en tu memoria USB. |
 | 🎭 **Bóveda señuelo** | Una segunda contraseña abre cuentas falsas, por si alguien te obliga a abrirla. |
@@ -116,7 +119,7 @@ flowchart LR
     A([1 · Crear<br/>tu bóveda]) --> B([2 · Guardar<br/>tus claves])
     B --> C([3 · Preparar<br/>emergencias])
     C --> D([4 · Activar<br/>la copia])
-    D --> E([5 · Consultar<br/>en el celular])
+    D --> E([5 · Instalar<br/>en el celular])
     E -.si pierdes el PC.-> F([6 · Recuperar<br/>todo])
 
     classDef paso fill:#111423,stroke:#F2C46D,stroke-width:2px,color:#F5F2EA
@@ -149,16 +152,9 @@ En **Escudo y respaldos → Copia → Elegir carpeta**, selecciona una carpeta d
   <img src="docs/flujo.svg" alt="La app cifra en tu PC, la copia cifrada sube a tu nube y la abres desde el celular" width="100%" />
 </p>
 
-### 5 · Consulta desde el celular
+### 5 · Llévala en el celular
 
-1. Abre la [página de consulta](https://marlonyi.github.io/gestor-de-contrase-as/) y agrégala a tu pantalla de inicio.
-2. Toca **Elegir mi archivo .aegis** y selecciónalo desde tu nube.
-3. Escribe tu contraseña maestra.
-
-Solo permite ver y copiar. Se cierra sola tras 3 minutos sin uso o 1 minuto en segundo plano.
-
-> [!WARNING]
-> No escribas tu contraseña maestra en un computador que no controlas (por ejemplo, el del trabajo). Consulta desde tu celular.
+Instala la app y abre tu copia desde la nube. Los pasos están en [En el celular](#-en-el-celular).
 
 ### 6 · Si pierdes el PC
 
@@ -171,9 +167,32 @@ Solo permite ver y copiar. Se cierra sola tras 3 minutos sin uso o 1 minuto en s
 
 ---
 
+## 📲 En el celular
+
+La app del celular es una **aplicación web instalable**: no pasa por ninguna tienda y se actualiza sola.
+
+### Instalarla
+
+| Android (Chrome) | iPhone (Safari) |
+| :--- | :--- |
+| 1. Abre la [app](https://marlonyi.github.io/gestor-de-contrase-as/).<br/>2. Toca **⋮ → Instalar app** (o **Instalar y crear acceso directo → Instalar**).<br/>3. Espera a que aparezca entre tus aplicaciones. | 1. Abre la [app](https://marlonyi.github.io/gestor-de-contrase-as/).<br/>2. Toca **Compartir**.<br/>3. Elige **Agregar a pantalla de inicio**. |
+
+### Usarla
+
+1. Toca **Elegir mi archivo .aegis** y selecciónalo desde tu nube.
+2. Escribe tu contraseña maestra y la bóveda se abre.
+3. Filtra con el menú de abajo: **Todo, Tarjetas, Cuentas, Notas y Docs**. La estrella muestra tus favoritos.
+
+Solo permite ver y copiar. Se cierra sola tras 3 minutos sin uso o 1 minuto en segundo plano.
+
+> [!WARNING]
+> No escribas tu contraseña maestra en un computador que no controlas (por ejemplo, el del trabajo). Consulta desde tu celular.
+
+---
+
 ## 🏗 Arquitectura
 
-La interfaz nunca toca las llaves ni el disco: todo pasa por el proceso principal de Electron. La app y la página web comparten el mismo formato y las mismas reglas de cifrado.
+La interfaz nunca toca las llaves ni el disco: todo pasa por el proceso principal de Electron. La app de escritorio y la del celular comparten el mismo formato y las mismas reglas de cifrado.
 
 ```mermaid
 flowchart TB
@@ -188,7 +207,7 @@ flowchart TB
     File[("Archivo .aegis<br/>escritura atómica + .bak")]
     Cloud[("Copia en tu nube<br/>OneDrive · Drive · USB")]
 
-    subgraph Phone["📱 Página web · solo lectura"]
+    subgraph Phone["📱 App del celular · solo lectura"]
         Web["Interfaz React"]
         Worker["Web Worker<br/>Argon2id + WebCrypto"]
         Web <--> Worker
@@ -237,7 +256,7 @@ sequenceDiagram
 | **Recuperación** | Secreto compartido de Shamir sobre GF(2⁸): menos tarjetas que el mínimo no revelan nada. |
 | **Negación plausible** | Cada archivo tiene dos ranuras del mismo tamaño, en orden aleatorio, una real y otra señuelo o ruido. |
 | **Red (escritorio)** | El proceso principal cancela toda petición externa. |
-| **Red (página web)** | Política `connect-src 'none'`: una vez cargada, no puede enviar datos. |
+| **Red (celular)** | Política `connect-src 'none'`: una vez cargada, no puede enviar datos. |
 
 ### Lo que **no** puede protegerte
 
@@ -254,6 +273,7 @@ sequenceDiagram
 | :--- | :--- |
 | **Escritorio** | ![Electron](https://img.shields.io/badge/Electron_33-2B2E3A?logo=electron&logoColor=9FEAF9) ![Node.js](https://img.shields.io/badge/Node.js-223322?logo=nodedotjs&logoColor=5FA04E) |
 | **Interfaz** | ![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-15233B?logo=typescript&logoColor=3178C6) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_3-0F2530?logo=tailwindcss&logoColor=06B6D4) ![Vite](https://img.shields.io/badge/Vite_6-24203A?logo=vite&logoColor=A78BFA) |
+| **Celular** | Manifiesto web y *service worker* para instalarla y usarla sin internet |
 | **3D y animación** | ![Three.js](https://img.shields.io/badge/Three.js-111111?logo=threedotjs&logoColor=white) ![Motion](https://img.shields.io/badge/Motion-2A2410?logo=framer&logoColor=FFF312) Lenis (scroll suave) |
 | **Criptografía** | `node:crypto` · WebCrypto · [`@noble/hashes`](https://github.com/paulmillr/noble-hashes) (Argon2id) |
 | **Diseño** | Phosphor Icons · Simple Icons · Oxanium · Manrope · JetBrains Mono |
@@ -279,9 +299,15 @@ Las tipografías e iconos van incluidos en el proyecto: la app no descarga nada 
 │   │   ├── stegoPng.ts      Respaldo dentro de una foto
 │   │   └── totp.ts · passwordTools.ts
 │   ├── renderer/        Interfaz de escritorio (React)
-│   └── web/             Página de consulta para el celular
+│   └── web/             App del celular
+│       ├── WebApp.tsx       Pantallas
+│       ├── Intro.tsx        Entrada animada
+│       ├── CategoryBar.tsx  Menú de categorías
+│       ├── worker.ts        Descifrado en segundo plano
+│       └── public/          Iconos y manifiesto
 ├── tests/               Pruebas automatizadas
 ├── scripts/demo.cjs     Modo demo
+├── vite.offline.ts      Genera el modo sin internet
 └── docs/                Imágenes de este documento
 ```
 
@@ -295,25 +321,25 @@ Las tipografías e iconos van incluidos en el proyecto: la app no descarga nada 
 | `npm run open` | Abre la app sin volver a compilar |
 | `npm run demo` | Abre la app con datos de ejemplo |
 | `npm run dev` | Modo desarrollo con recarga en vivo |
-| `npm run web` | Compila y abre la página de consulta en tu PC |
+| `npm run web` | Compila y abre la app del celular en tu PC |
 | `npm run build` | Compila la app de escritorio |
-| `npm run build:web` | Genera la página de consulta en `dist-web/` |
+| `npm run build:web` | Genera la app del celular en `dist-web/` |
 | `npm run dist` | Genera los `.exe` para Windows |
 | `npm test` | Ejecuta las pruebas |
 | `npm run typecheck` | Revisa los tipos de TypeScript |
 
 ---
 
-## 🌍 Publica tu propia página de consulta
+## 🌍 Publica tu propia app del celular
 
-Cualquiera puede usar la página publicada con su propio archivo, pero lo recomendable es que tengas la tuya.
+Cualquiera puede usar la app publicada con su propio archivo, pero lo recomendable es que tengas la tuya.
 
 ```bash
 npm run build:web
 cd dist-web
 git init -b gh-pages
 git add -A
-git commit -m "Publica la página de consulta"
+git commit -m "Publica la app del celular"
 git push -f https://github.com/TU_USUARIO/TU_REPOSITORIO.git gh-pages
 ```
 
@@ -355,13 +381,25 @@ El archivo sube ya cifrado, así que el proveedor no puede leerlo. La seguridad 
 <details>
 <summary><b>¿Necesito internet?</b></summary>
 
-La app de escritorio no. La copia en la nube la sincroniza el programa de OneDrive o Drive, y la página de consulta necesita internet solo para cargarse.
+La app de escritorio no. La del celular solo lo necesita la primera vez y para actualizarse. La copia en la nube la sincroniza el programa de OneDrive o Drive.
 </details>
 
 <details>
 <summary><b>El selector del celular no muestra mis carpetas de la nube</b></summary>
 
 Algunas apps de nube no comparten todas sus carpetas con el navegador. Descarga el archivo desde la app de tu nube y elígelo desde <i>Descargas</i>. Recuerda descargarlo de nuevo cuando haya cambios.
+</details>
+
+<details>
+<summary><b>Toco «Instalar» y la app no aparece</b></summary>
+
+En Android, quien arma la aplicación es un servicio de Google y a veces no responde; Chrome puede dejar solo un acceso directo. Prueba a instalar otra app web, como <a href="https://squoosh.app">squoosh.app</a>: si tampoco se instala, el problema es temporal y basta con intentarlo más tarde.
+</details>
+
+<details>
+<summary><b>¿Por qué se ve el icono un instante al abrir la app?</b></summary>
+
+Es la pantalla de arranque que pone Android en todas las apps instaladas, antes de que cargue la animación. Una app web no puede quitarla.
 </details>
 
 <details>
