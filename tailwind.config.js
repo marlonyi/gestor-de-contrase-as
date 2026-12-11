@@ -42,8 +42,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque Variable"', 'sans-serif'],
-        sans: ['"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Oxanium Variable"', 'sans-serif'],
+        sans: ['"Manrope Variable"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
     },

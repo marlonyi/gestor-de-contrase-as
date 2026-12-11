@@ -256,7 +256,7 @@ sequenceDiagram
 | **Interfaz** | ![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-15233B?logo=typescript&logoColor=3178C6) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_3-0F2530?logo=tailwindcss&logoColor=06B6D4) ![Vite](https://img.shields.io/badge/Vite_6-24203A?logo=vite&logoColor=A78BFA) |
 | **3D y animación** | ![Three.js](https://img.shields.io/badge/Three.js-111111?logo=threedotjs&logoColor=white) ![Motion](https://img.shields.io/badge/Motion-2A2410?logo=framer&logoColor=FFF312) Lenis (scroll suave) |
 | **Criptografía** | `node:crypto` · WebCrypto · [`@noble/hashes`](https://github.com/paulmillr/noble-hashes) (Argon2id) |
-| **Diseño** | Phosphor Icons · Simple Icons · Bricolage Grotesque · Instrument Sans · JetBrains Mono |
+| **Diseño** | Phosphor Icons · Simple Icons · Oxanium · Manrope · JetBrains Mono |
 | **Calidad** | ![Vitest](https://img.shields.io/badge/Vitest-17230F?logo=vitest&logoColor=6E9F18) electron-builder |
 
 Las tipografías e iconos van incluidos en el proyecto: la app no descarga nada al ejecutarse.
