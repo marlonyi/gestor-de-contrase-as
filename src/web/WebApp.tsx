@@ -25,6 +25,7 @@ import { cardColor } from '../renderer/components/cardColor';
 import { VaultDoor3D } from '../renderer/components/VaultDoor3D';
 import { parseVaultFile } from './openVault';
 import { totpCode } from './totp';
+import { Intro } from './Intro';
 import { CategoryBar, matchesFilter, type Filter } from './CategoryBar';
 
 /** Si el teléfono no puede dibujar 3D, el formulario sigue funcionando sin la escena. */
@@ -104,6 +105,7 @@ export const WebApp: React.FC = () => {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <Intro />
       {entries && vault ? (
         <Browser vaultName={vault.header.vaultName} entries={entries} onLock={lock} />
       ) : (
