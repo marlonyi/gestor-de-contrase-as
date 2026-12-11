@@ -9,14 +9,3 @@ input.field-input,
 input.web-search {
   font-size: 16px;
 }
-
-/* La bóveda entra con un fundido desde el fondo oscuro del arranque */
-.vault-enter {
-  animation: vault-enter 0.7s ease-out both;
-}
-
-@keyframes vault-enter {
-  from {
-    opacity: 0;
-  }
-}
