@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,14 +22,11 @@ import { Guilloche } from '../renderer/components/fx';
 import { TactileInput } from '../renderer/components/TactileUI';
 import { CARD_TYPE_LABEL, CardTypeTag, lastDigits } from '../renderer/components/CardType';
 import { cardColor } from '../renderer/components/cardColor';
+import { VaultDoor3D } from '../renderer/components/VaultDoor3D';
 import { parseVaultFile } from './openVault';
 import { totpCode } from './totp';
+import { Intro } from './Intro';
 import { CategoryBar, matchesFilter, type Filter } from './CategoryBar';
-
-// La escena 3D se carga aparte para que el formulario aparezca de inmediato
-const VaultDoor3D = lazy(() =>
-  import('../renderer/components/VaultDoor3D').then((m) => ({ default: m.VaultDoor3D }))
-);
 
 /** Si el teléfono no puede dibujar 3D, el formulario sigue funcionando sin la escena. */
 class Optional3D extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -108,6 +105,7 @@ export const WebApp: React.FC = () => {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <Intro />
       {entries && vault ? (
         <Browser vaultName={vault.header.vaultName} entries={entries} onLock={lock} />
       ) : (
@@ -191,7 +189,7 @@ const Unlock: React.FC<{
   return (
     <>
       <Optional3D>
-        <Suspense fallback={null}>
+        <div className="vault-enter">
           <VaultDoor3D
             layout="portrait"
             passwordLength={password.length}
@@ -199,7 +197,7 @@ const Unlock: React.FC<{
             isUnlocking={busy && !opening}
             isOpening={opening}
           />
-        </Suspense>
+        </div>
       </Optional3D>
       {/* Oscurece la parte baja para que el formulario se lea sobre la pared */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-vault-950 via-vault-950/85 to-transparent" />
