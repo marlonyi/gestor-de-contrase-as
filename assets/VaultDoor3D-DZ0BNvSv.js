@@ -1,4 +1,4 @@
-import{r as Yi,j as Ol}from"./index-2zuCm1Op.js";/**
+import{r as Yi,j as Ol}from"./index-BAD4G-51.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
