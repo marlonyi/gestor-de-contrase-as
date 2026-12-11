@@ -3,7 +3,7 @@
   "short_name": "AegisVault",
   "description": "Consulta tu caja fuerte de contraseñas",
   "lang": "es",
-  "id": "./",
+  "id": "gestor-de-contrase-as/aegisvault-app",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
