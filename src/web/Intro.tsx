@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 const SHIELD = 'M24 3 42 12.5V27c0 8.5-7.4 14.6-18 18C13.4 41.6 6 35.5 6 27V12.5L24 3Z';
 const KEYHOLE = 'M22.2 23.5h3.6l1.5 7.5h-6.6l1.5-7.5Z';
 const DEPTH = 14; // capas apiladas que dan el grosor
-const DURATION_MS = 1900;
+const DURATION_MS = 2100;
 
 /** Una lámina del escudo. Las de atrás son bronce oscuro y forman el canto. */
 const Layer: React.FC<{ index: number }> = ({ index }) => {
@@ -70,19 +70,26 @@ export const Intro: React.FC = () => {
           onClick={() => setVisible(false)}
           exit={{ opacity: 0, transition: { duration: 0.55 } }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080f]"
-          style={{ perspective: 700 }}
         >
+          {/* La opacidad va en esta capa: si fuera en la del escudo, lo aplanaría */}
           <motion.div
-            className="relative h-40 w-40"
-            style={{ transformStyle: 'preserve-3d' }}
-            initial={{ rotateY: 0, rotateX: 0, scale: 1 }}
-            animate={{ rotateY: [0, -38, 360], rotateX: [0, 12, 0], scale: [1, 1.08, 1] }}
-            exit={{ scale: 3.2, transition: { duration: 0.55, ease: 'easeIn' } }}
-            transition={{ duration: 1.7, times: [0, 0.22, 1], ease: 'easeInOut' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{ perspective: 700 }}
           >
-            {Array.from({ length: DEPTH }, (_, i) => (
-              <Layer key={i} index={DEPTH - 1 - i} />
-            ))}
+            <motion.div
+              className="relative h-40 w-40"
+              style={{ transformStyle: 'preserve-3d' }}
+              initial={{ rotateY: -200, rotateX: 18, scale: 0.4 }}
+              animate={{ rotateY: 360, rotateX: 0, scale: 1 }}
+              exit={{ scale: 3.2, transition: { duration: 0.55, ease: 'easeIn' } }}
+              transition={{ duration: 1.8, ease: [0.45, 0.05, 0.25, 1] }}
+            >
+              {Array.from({ length: DEPTH }, (_, i) => (
+                <Layer key={i} index={DEPTH - 1 - i} />
+              ))}
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
