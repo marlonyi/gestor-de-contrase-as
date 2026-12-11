@@ -71,26 +71,21 @@ export const Intro: React.FC = () => {
           exit={{ opacity: 0, transition: { duration: 0.55 } }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#07080f]"
         >
-          {/* La opacidad va en esta capa: si fuera en la del escudo, lo aplanaría */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            style={{ perspective: 700 }}
-          >
+          <div style={{ perspective: 800 }}>
+            {/* Empieza quieto, del tamaño del escudo del arranque de Android, y cobra vida */}
             <motion.div
-              className="relative h-40 w-40"
+              className="relative h-[230px] w-[230px]"
               style={{ transformStyle: 'preserve-3d' }}
-              initial={{ rotateY: -200, rotateX: 18, scale: 0.4 }}
-              animate={{ rotateY: 360, rotateX: 0, scale: 1 }}
-              exit={{ scale: 3.2, transition: { duration: 0.55, ease: 'easeIn' } }}
-              transition={{ duration: 1.8, ease: [0.45, 0.05, 0.25, 1] }}
+              initial={{ rotateY: 0, rotateX: 0, scale: 1 }}
+              animate={{ rotateY: 360, rotateX: [0, 14, 0], scale: [1, 0.82, 1] }}
+              exit={{ scale: 3, transition: { duration: 0.55, ease: 'easeIn' } }}
+              transition={{ duration: 1.7, ease: [0.55, 0.05, 0.3, 1] }}
             >
               {Array.from({ length: DEPTH }, (_, i) => (
                 <Layer key={i} index={DEPTH - 1 - i} />
               ))}
             </motion.div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
